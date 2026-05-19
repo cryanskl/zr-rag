@@ -1,0 +1,13 @@
+# GPU 环境覆盖配置
+# 使用方式: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d
+
+services:
+  milvus:
+    image: milvusdb/milvus:v2.5.6-gpu
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

@@ -1,0 +1,57 @@
+# OS/editor files
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.production
+frontend/.env
+backend/.env
+backend/knowledge-management/.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+backend/venv/
+
+# Node
+node_modules/
+frontend/node_modules/
+dist/
+build/
+coverage/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Runtime logs and process files
+*.log
+logs/
+backend/logs/
+backend/pids/
+
+# Generated uploads, OCR outputs, and local artifacts
+backend/output/
+backend/mineru_visualizations/
+backend/Text_segmentation/output/
+backend/Information-Extraction/**/output/
+backend/Information-Extraction/**/*/output/
+backend/Information-Extraction/**/output*/
+backend/Information-Extraction/**/*/output*/
+
+# Local databases and Docker volumes
+backend/Database/milvus_server/volumes/
+backend/Database/milvus_server/data/
+backend/knowledge-management/mysql/
+
+# Private sample documents
+backend/data/

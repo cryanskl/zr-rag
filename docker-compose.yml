@@ -1,0 +1,193 @@
+services:
+  # ==================== 数据库层 ====================
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.5
+    container_name: rag-etcd
+    environment:
+      - ETCD_AUTO_COMPACTION_MODE=revision
+      - ETCD_AUTO_COMPACTION_RETENTION=1000
+      - ETCD_QUOTA_BACKEND_BYTES=4294967296
+      - ETCD_SNAPSHOT_COUNT=50000
+    volumes:
+      - etcd_data:/etcd
+    command: etcd -advertise-client-urls=http://127.0.0.1:2379 -listen-client-urls http://0.0.0.0:2379 --data-dir /etcd
+    healthcheck:
+      test: ["CMD", "etcdctl", "endpoint", "health"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - rag-network
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio:RELEASE.2023-03-20T20-16-18Z
+    container_name: rag-minio
+    environment:
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+    volumes:
+      - minio_data:/minio_data
+    command: minio server /minio_data --console-address ":9011"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - rag-network
+    restart: unless-stopped
+
+  milvus:
+    image: milvusdb/milvus:v2.5.6
+    container_name: rag-milvus
+    command: ["milvus", "run", "standalone"]
+    environment:
+      ETCD_ENDPOINTS: etcd:2379
+      MINIO_ADDRESS: minio:9000
+    volumes:
+      - milvus_data:/var/lib/milvus
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    ports:
+      - "19530:19530"
+      - "9091:9091"
+    depends_on:
+      - etcd
+      - minio
+    networks:
+      - rag-network
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: rag-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+      MYSQL_DATABASE: rag_db
+      MYSQL_USER: rag_user
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-rag123}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rag-network
+    restart: unless-stopped
+
+  # ==================== 后端服务层 ====================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rag-backend
+    environment:
+      # 数据库连接
+      - MILVUS_HOST=milvus
+      - MILVUS_PORT=19530
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      # LLM 配置
+      - API_KEY=${API_KEY}
+      - MODEL_NAME=${MODEL_NAME:-qwen3-vl-plus}
+      - MODEL_URL=${MODEL_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      # Embedding 配置
+      - EMBEDDING_URL=${EMBEDDING_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      - EMBEDDING_MODEL_NAME=${EMBEDDING_MODEL_NAME:-text-embedding-v4}
+      - EMBEDDING_API_KEY=${EMBEDDING_API_KEY}
+      # 服务端口配置
+      - INFOR_EXTRAC_SERVICE_PORT=3510
+      - INFOR_EXTRAC_SERVICE_HOST=0.0.0.0
+      - CHUNK_SERVICE_PORT=3511
+      - CHUNK_SERVICE_HOST=0.0.0.0
+      - MILVUS_API_PORT=3512
+      - MILVUS_API_HOST=0.0.0.0
+      - CHAT_SERVICE_PORT=3513
+      - CHAT_SERVICE_HOST=0.0.0.0
+      # 文件路径配置
+      - UPLOAD_BASE_DIR=/app/output/uploads
+      - EXTRACTION_RESULTS_DIR=/app/output/extraction_results
+      - MINERU_VIZ_DIR=/app/mineru_visualizations
+      # 文件大小限制
+      - MAX_FILE_SIZE_MB=200
+      # 内网 OCR 服务 (根据实际 IP 调整)
+      - DEEPSEEK_OCR_API_URL=http://192.168.110.131:8705/v1/ocr/pdf
+      - DEEPSEEK_OCR_DPI=144
+      - DEEPSEEK_ENABLE_IMAGE_DESC=true
+      - DEEPSEEK_DRAW_BBOX=true
+      - MINERU_API_URL=http://192.168.110.131:10010/file_parse
+      - VLLM_SERVER_URL=http://192.168.110.131:30000
+      - MINERU_BACKEND=pipeline
+      - PADDLEOCR_VL_API_URL=http://192.168.110.131:8802/parse
+      - PADDLEOCR_VL_TIMEOUT=600
+    volumes:
+      - ./backend/output:/app/output
+      - ./backend/logs:/app/logs
+      - ./backend/mineru_visualizations:/app/mineru_visualizations
+    ports:
+      - "3510:3510"
+      - "3511:3511"
+      - "3512:3512"
+      - "3513:3513"
+    depends_on:
+      milvus:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    networks:
+      - rag-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # ==================== 前端服务层 ====================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_MILVUS_API_URL=http://localhost:3512
+        - VITE_CHAT_API_URL=http://localhost:3513
+        - VITE_EXTRACTION_API_URL=http://localhost:3510
+        - VITE_CHUNK_API_URL=http://localhost:3511
+    container_name: rag-frontend
+    ports:
+      - "3500:3500"
+    depends_on:
+      - backend
+    networks:
+      - rag-network
+    restart: unless-stopped
+
+  # ==================== 管理工具 ====================
+  attu:
+    image: zilliz/attu:v2.3.10
+    container_name: rag-attu
+    environment:
+      MILVUS_URL: milvus:19530
+    ports:
+      - "8080:3000"
+    depends_on:
+      - milvus
+    networks:
+      - rag-network
+    restart: unless-stopped
+
+networks:
+  rag-network:
+    driver: bridge
+
+volumes:
+  etcd_data:
+  minio_data:
+  milvus_data:
+  mysql_data:
