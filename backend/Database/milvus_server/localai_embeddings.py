@@ -339,11 +339,11 @@ class LocalAIEmbeddings(BaseModel, Embeddings):
     def embed_batch_documents(self, texts: List[str], chunk_size: Optional[int] = None) -> List[List[float]]:
         """
         按批次调用向量模型API，使用线程池并行处理多个批次。
-        
+
         Args:
             texts: 要嵌入的文本列表
             chunk_size: 每批处理的文本数量
-            
+
         Returns:
             List[List[float]]: 嵌入向量列表，顺序与输入文本列表相同
         """
@@ -352,33 +352,33 @@ class LocalAIEmbeddings(BaseModel, Embeddings):
 
         from chatchat.utils import build_logger
         logger = build_logger()
-        
+
         # 使用传入的chunk_size或默认值
         _chunk_size = chunk_size or self.chunk_size or 20
-        
+
         # 预处理文本
         processed_texts = []
         for text in texts:
             if self.model.endswith("001"):
                 text = text.replace("\n", " ")
             processed_texts.append(text)
-        
+
         total_texts = len(processed_texts)
         logger.info(f"开始处理总计 {total_texts} 个文本的向量嵌入，批次大小: {_chunk_size}")
-        
+
         # 预分配结果列表，确保结果顺序与输入顺序一致
         all_embeddings = [None] * total_texts
         start_time_total = time.time()
-        
+
         # 定义批次处理任务
         def process_batch(batch_idx, batch_texts):
             start_idx = batch_idx * _chunk_size
             end_idx = min(start_idx + len(batch_texts), total_texts)
             batch_indices = list(range(start_idx, end_idx))
-            
+
             start_time_batch = time.time()
             logger.info(f"开始处理批次 {batch_idx+1}/{len(batches)}，文本索引 {start_idx} 到 {end_idx-1} (共 {len(batch_texts)} 个)")
-            
+
             try:
                 # 直接批量调用API
                 response = embed_with_retry(
@@ -386,66 +386,66 @@ class LocalAIEmbeddings(BaseModel, Embeddings):
                     input=batch_texts,
                     **self._invocation_params,
                 )
-                
+
                 # 提取嵌入结果
                 batch_embeddings = [item.embedding for item in response.data]
-                
+
                 # 验证返回的向量数量是否正确
                 if len(batch_embeddings) != len(batch_texts):
                     raise ValueError(f"模型返回的向量数量 ({len(batch_embeddings)}) 与请求数量 ({len(batch_texts)}) 不匹配")
-                
+
                 # 计算批次性能
                 elapsed_batch = time.time() - start_time_batch
                 rate = len(batch_texts) / elapsed_batch if elapsed_batch > 0 else 0
                 logger.info(f"批次 {batch_idx+1} 完成，耗时: {elapsed_batch:.2f}秒, "
                         f"速率: {rate:.2f} 文本/秒")
-                
+
                 # 返回批次索引和结果
                 return batch_idx, batch_indices, batch_embeddings
-                
+
             except Exception as e:
                 logger.error(f"批次 {batch_idx+1} 处理失败: {str(e)}")
                 raise RuntimeError(f"批次 {batch_idx+1} 处理失败: {str(e)}") from e
-        
+
         # 准备批次
         batches = []
         for i in range(0, total_texts, _chunk_size):
             batch_end = min(i + _chunk_size, total_texts)
             batches.append((i // _chunk_size, processed_texts[i:batch_end]))
-        
+
         with ThreadPoolExecutor() as executor:
             # 提交所有任务
             future_to_batch = {
                 executor.submit(process_batch, batch_idx, batch_texts): batch_idx
                 for batch_idx, batch_texts in batches
             }
-            
+
             try:
                 # 收集结果
                 for future in as_completed(future_to_batch):
                     batch_idx, batch_indices, batch_embeddings = future.result()
-                    
+
                     for idx, embedding in zip(batch_indices, batch_embeddings):
                         all_embeddings[idx] = embedding
-                    
+
                     logger.info(f"已完成批次 {batch_idx+1}/{len(batches)} 的结果收集")
-                    
+
             except Exception as e:
                 for f in future_to_batch:
                     f.cancel()
                 raise RuntimeError(f"部分文本嵌入失败,终止所有任务: {str(e)}") from e
-            
+
         # 检查是否所有文本都成功处理 TODO 提示不需要这一步检查
         if None in all_embeddings:
             # failed_indices = [i for i, emb in enumerate(all_embeddings) if emb is None]
             raise RuntimeError(f"部分文本嵌入失败，失败的索引")
-        
+
         # 计算总体性能
         total_elapsed = time.time() - start_time_total
         total_rate = total_texts / total_elapsed if total_elapsed > 0 else 0
         logger.info(f"全部 {total_texts} 个文本嵌入完成，总耗时: {total_elapsed:.2f}秒, "
                 f"平均速率: {total_rate:.2f} 文本/秒")
-        
+
         return all_embeddings
     async def aembed_documents(
         self, texts: List[str], chunk_size: Optional[int] = 0

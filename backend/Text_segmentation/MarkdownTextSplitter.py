@@ -95,7 +95,7 @@ def chunk_markdown_only_with_cross_page(
 ) -> Dict:
     """
     仅使用 MarkdownTextSplitter，合并时以chunk_size为目标
-    
+
     参数:
         md_text: 输入的markdown文本
         chunk_size: 目标chunk大小
@@ -103,7 +103,7 @@ def chunk_markdown_only_with_cross_page(
         merge_tolerance: 合并时允许超出chunk_size的比例（默认20%）
         max_page_span: 单个chunk允许跨越的最大页数（默认3页，0表示不限制）
         bridge_span: 跨页桥接片段长度
-        
+
     输出：
     {
       "full_text": <去页标全文>,
@@ -174,7 +174,7 @@ def ends_with_sentence_break(s: str) -> bool:
 def stitch_chunks_aggressively(chunks: List[Dict], chunk_size: int, tolerance: float = 0.2, max_page_span: int = 3) -> List[Dict]:
     """
     合并策略：目标是让chunk尽量接近chunk_size，但不破坏最小单元
-    
+
     对于没有标题信息的纯文本切分，使用启发式规则：
     1. 同页内，合并后不超过容忍范围 -> 合并
     2. 相邻页：
@@ -184,16 +184,16 @@ def stitch_chunks_aggressively(chunks: List[Dict], chunk_size: int, tolerance: f
     """
     if not chunks:
         return []
-    
+
     stitched = [chunks[0]]
     max_allowed = int(chunk_size * (1 + tolerance))
-    
+
     for curr in chunks[1:]:
         prev = stitched[-1]
         combined_len = len(prev["text"]) + len(curr["text"])
-        
+
         should_merge = False
-        
+
         # 检查页数跨度限制
         if max_page_span > 0:
             # 计算合并后的页数跨度
@@ -202,13 +202,13 @@ def stitch_chunks_aggressively(chunks: List[Dict], chunk_size: int, tolerance: f
                 # 超过最大页数跨度，不合并
                 stitched.append(curr)
                 continue
-        
+
         # 条件1: 同一页内，不超过容忍范围 -> 合并
         if prev["page_end"] == curr["page_start"]:
             # 同页内更激进地合并
             if combined_len <= max_allowed:
                 should_merge = True
-        
+
         # 条件2: 相邻页
         elif curr["pages"][0] - prev["pages"][-1] == 1:
             if combined_len <= chunk_size:
@@ -230,7 +230,7 @@ def stitch_chunks_aggressively(chunks: List[Dict], chunk_size: int, tolerance: f
                 # 当前块很小
                 elif len(curr["text"]) < chunk_size * 0.3:
                     should_merge = True
-        
+
         if should_merge:
             # 执行合并
             prev["text"] = prev["text"].rstrip() + "\n" + curr["text"].lstrip()
@@ -241,7 +241,7 @@ def stitch_chunks_aggressively(chunks: List[Dict], chunk_size: int, tolerance: f
             prev["is_table_like"] = prev.get("is_table_like") and curr.get("is_table_like")
         else:
             stitched.append(curr)
-    
+
     return stitched
 
 # ========== 4) 跨页桥接片段 ==========
@@ -284,11 +284,11 @@ if __name__ == "__main__":
         merge_tolerance=0.2,
         bridge_span=150
     )
-    
+
     print("=" * 80)
     print(f"总chunk数: {len(data['chunks'])}")
     print("=" * 80)
-    
+
     for i, chunk in enumerate(data["chunks"], 1):
         print(f"\n[Chunk {i}]")
         print(f"页码: {chunk['pages']}")

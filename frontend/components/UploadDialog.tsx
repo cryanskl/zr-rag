@@ -43,7 +43,7 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
   const [loading, setLoading] = useState(false);
   const [showCreateKB, setShowCreateKB] = useState(false);
   const [newKBName, setNewKBName] = useState('');
-  
+
   // 根据版本初始化配置
   const [config, setConfig] = useState<UploadConfig>({
     extractionMode: getDefaultExtractionMethod(isV2),
@@ -53,7 +53,7 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
     bridgeLength: 100,
     chunkingMethod: isV2 ? 'ocr_aware' : 'header_recursive',
   });
-  
+
   // 获取当前版本的提取方法列表
   const extractionMethods = getExtractionMethods(isV2);
 
@@ -94,7 +94,7 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
 
       if (result.status === 'success') {
         const collections = result.data.collections || [];
-        
+
         // ✅ 根据版本过滤知识库
         // V1模式：只显示不带 _v2 后缀的
         // V2模式：只显示带 _v2 后缀的
@@ -103,7 +103,7 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
           const isV2Collection = col.collection_name.endsWith('_v2');
           return isV2 ? isV2Collection : !isV2Collection;
         });
-        
+
         // ✅ V2模式：去掉显示名称的 _v2 后缀
         const processedCollections = filteredCollections.map((col: KnowledgeBase) => {
           if (isV2 && col.collection_name.endsWith('_v2')) {
@@ -114,7 +114,7 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
           }
           return col;
         });
-        
+
         setKnowledgeBases(processedCollections);
       }
     } catch (error) {
@@ -135,7 +135,7 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
     try {
       // ✅ V2模式：自动添加 _v2 后缀
       const actualKBName = isV2 ? `${newKBName}_v2` : newKBName;
-      
+
       const baseUrl = appConfig.milvusApiUrl || import.meta.env.VITE_MILVUS_API_URL || 'http://localhost:8000';
       const response = await fetch(
         `${baseUrl}/knowledge_base/create?display_name=${encodeURIComponent(actualKBName)}`,
@@ -179,7 +179,7 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
     setAllowBackground(true);
     const uploadEndpoint = getUploadEndpoint(isV2);
     const selectedKBName = knowledgeBases.find(kb => kb.collection_id === selectedKB)?.collection_name || selectedKB;
-    
+
     // 创建 AbortController 用于取消上传
     uploadAbortController.current = new AbortController();
 
@@ -188,7 +188,7 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
       for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
         const file = files[fileIndex];
         const fileStartTime = Date.now();
-        
+
         // 创建任务
         const taskId = addTask({
           fileName: file.name,
@@ -199,9 +199,9 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
           currentStep: '上传文件...',
         });
 
-        setUploadProgress((prev) => ({ 
-          ...prev, 
-          [file.name]: { status: 'uploading', progress: 0, currentStep: '上传文件...' } 
+        setUploadProgress((prev) => ({
+          ...prev,
+          [file.name]: { status: 'uploading', progress: 0, currentStep: '上传文件...' }
         }));
 
         const formData = new FormData();
@@ -349,7 +349,7 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
           const avgTimePerFile = elapsed / (fileIndex + 1);
           const remainingFiles = files.length - fileIndex - 1;
           const estimatedSeconds = Math.ceil((avgTimePerFile * remainingFiles) / 1000);
-          
+
           // 更新所有进行中任务的预计时间
           files.slice(fileIndex + 1).forEach((f) => {
             if (uploadProgress[f.name]?.status === 'uploading' || !uploadProgress[f.name]) {
@@ -603,7 +603,7 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
                       const progressValue = progress?.progress || 0;
                       const currentStep = progress?.currentStep || '';
                       const estimatedTime = progress?.estimatedTime;
-                      
+
                       return (
                         <div
                           key={index}
@@ -806,8 +806,8 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
                           value={config.chunkingMethod}
                           onChange={(e) => setConfig({ ...config, chunkingMethod: e.target.value })}
                           className={`w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 transition-all ${
-                            isV2 
-                              ? 'bg-white border border-slate-200 text-slate-700 focus:ring-blue-500 focus:border-blue-500' 
+                            isV2
+                              ? 'bg-white border border-slate-200 text-slate-700 focus:ring-blue-500 focus:border-blue-500'
                               : 'glass-strong border border-[rgba(0,212,255,0.2)] text-[#e8eaed] bg-[rgba(15,18,53,0.6)] focus:ring-[#00d4ff]'
                           }`}
                         >
@@ -848,11 +848,11 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
                   const totalFiles = files.length;
                   const completedFiles = Object.values(uploadProgress).filter(p => p.status === 'success' || p.status === 'error').length;
                   const overallProgress = totalFiles > 0 ? Math.round((completedFiles / totalFiles) * 100) : 0;
-                  const activeTasks = Object.values(uploadProgress).filter(p => 
+                  const activeTasks = Object.values(uploadProgress).filter(p =>
                     p.status === 'uploading' || p.status === 'extracting' || p.status === 'chunking'
                   );
                   const maxEstimatedTime = Math.max(...activeTasks.map(t => t.estimatedTime || 0), 0);
-                  
+
                   return (
                     <>
                       <div className="flex items-center justify-between text-sm text-[#94a3b8]">
@@ -877,7 +877,7 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
                 })()}
               </div>
             )}
-            
+
             <div className="flex items-center justify-end gap-3">
             <motion.button
                 onClick={handleClose}
@@ -885,8 +885,8 @@ export function UploadDialog({ isOpen, onClose, onUpload, preselectedKB, isV2 = 
                 whileHover={!uploading || allowBackground ? { scale: 1.05 } : {}}
                 whileTap={!uploading || allowBackground ? { scale: 0.95 } : {}}
                 className={`px-6 py-3 glass border border-[rgba(0,212,255,0.2)] rounded-xl transition-all text-[#e8eaed] ${
-                  uploading && !allowBackground 
-                    ? 'opacity-50 cursor-not-allowed' 
+                  uploading && !allowBackground
+                    ? 'opacity-50 cursor-not-allowed'
                     : 'hover:bg-[rgba(0,212,255,0.05)]'
                 }`}
               >

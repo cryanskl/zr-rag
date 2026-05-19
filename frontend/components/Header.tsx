@@ -9,7 +9,7 @@ interface HeaderProps {
 
 export function Header({ title, sidebarCollapsed = false }: HeaderProps) {
   const { tasks } = useUploadTasks();
-  const activeTasks = tasks.filter(t => 
+  const activeTasks = tasks.filter(t =>
     t.status === 'uploading' || t.status === 'extracting' || t.status === 'chunking'
   );
   return (

@@ -49,15 +49,15 @@ start_service() {
     local port=$4
     local pid_file="pids/${service_name}.pid"
     local log_file="logs/${service_name}.log"
-    
+
     echo -e "${YELLOW}启动 ${service_name} (端口 ${port})...${NC}"
-    
+
     # 检查服务文件是否存在
     if [ ! -f "${service_path}/${service_file}" ]; then
         echo -e "${RED}  ❌ 错误: 文件不存在 ${service_path}/${service_file}${NC}"
         return 1
     fi
-    
+
     # 检查端口是否被占用
     if lsof -Pi :${port} -sTCP:LISTEN -t >/dev/null 2>&1 ; then
         # 获取占用端口的进程PID
@@ -103,18 +103,18 @@ start_service() {
             fi
         fi
     fi
-    
+
     # 启动服务
     cd "${service_path}"
     nohup $PYTHON_CMD "${service_file}" > "${SCRIPT_DIR}/${log_file}" 2>&1 &
     local pid=$!
-    
+
     # 保存PID
     echo $pid > "${SCRIPT_DIR}/${pid_file}"
-    
+
     # 等待服务启动
     sleep 2
-    
+
     # 检查进程是否还在运行
     if ps -p $pid > /dev/null; then
         echo -e "${GREEN}  ✓ ${service_name} 启动成功 (PID: $pid)${NC}"
@@ -125,7 +125,7 @@ start_service() {
         rm -f "${SCRIPT_DIR}/${pid_file}"
         return 1
     fi
-    
+
     cd "${SCRIPT_DIR}"
     echo ""
 }
@@ -163,7 +163,7 @@ DEEPSEEK_API="Information-Extraction/deepseekocr/api_server_mineru_format.py"
 if [ -f "$DEEPSEEK_API" ]; then
     echo -e "${GREEN}✓ DeepSeek-OCR 服务可用${NC}"
     echo -e "${YELLOW}是否启动 DeepSeek-OCR 服务? [y/N]${NC}"
-    
+
     # 如果环境变量 AUTO_START_DEEPSEEK=true，则自动启动
     if [ "$AUTO_START_DEEPSEEK" = "true" ]; then
         response="y"
@@ -172,7 +172,7 @@ if [ -f "$DEEPSEEK_API" ]; then
         # 设置5秒超时，默认不启动
         read -t 5 -r response || response="n"
     fi
-    
+
     if [[ "$response" =~ ^[Yy]$ ]]; then
         echo -e "${YELLOW}启动 DeepSeek-OCR 服务...${NC}"
         echo -e "${BLUE}提示: DeepSeek-OCR 需要在后台独立运行${NC}"
@@ -195,7 +195,7 @@ PADDLEOCR_API="Information-Extraction/paddleocr/api_paddleocr_vl_mineru.py"
 if [ -f "$PADDLEOCR_API" ]; then
     echo -e "${GREEN}✓ PaddleOCR-VL 服务可用${NC}"
     echo -e "${YELLOW}是否启动 PaddleOCR-VL 服务? [y/N]${NC}"
-    
+
     # 如果环境变量 AUTO_START_PADDLEOCR=true，则自动启动
     if [ "$AUTO_START_PADDLEOCR" = "true" ]; then
         response="y"
@@ -204,7 +204,7 @@ if [ -f "$PADDLEOCR_API" ]; then
         # 设置5秒超时，默认不启动
         read -t 5 -r response || response="n"
     fi
-    
+
     if [[ "$response" =~ ^[Yy]$ ]]; then
         echo -e "${YELLOW}启动 PaddleOCR-VL 服务...${NC}"
         echo -e "${BLUE}提示: PaddleOCR-VL 需要在后台独立运行${NC}"

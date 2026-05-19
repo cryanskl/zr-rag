@@ -263,4 +263,3 @@ python kb_chat.py
 服务默认监听在 `0.0.0.0:8501`，可以通过环境变量 `SERVER_HOST` 和 `SERVER_PORT` 进行配置。
 
 访问API文档: http://localhost:8501/docs
-        

@@ -17,13 +17,13 @@ echo -e "${BLUE}========================================${NC}\n"
 test_service() {
     local service_name=$1
     local url=$2
-    
+
     echo -e "${YELLOW}测试 ${service_name}...${NC}"
-    
+
     # 使用curl进行健康检查
     if command -v curl &> /dev/null; then
         response=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout 5 "$url" 2>/dev/null)
-        
+
         if [ "$response" == "200" ]; then
             echo -e "${GREEN}  ✓ ${service_name} 正常 (HTTP 200)${NC}"
             echo -e "    访问地址: $url"

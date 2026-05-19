@@ -15,28 +15,28 @@ DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 def setup_logger(name: str, level: int = logging.INFO) -> logging.Logger:
     """
     配置日志记录器
-    
+
     Args:
         name: 日志记录器名称
         level: 日志级别
-    
+
     Returns:
         配置好的日志记录器
     """
     logger = logging.getLogger(name)
     logger.setLevel(level)
-    
+
     # 避免重复添加handler
     if logger.handlers:
         return logger
-    
+
     # 控制台输出
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(level)
     console_formatter = logging.Formatter(LOG_FORMAT, DATE_FORMAT)
     console_handler.setFormatter(console_formatter)
     logger.addHandler(console_handler)
-    
+
     # 文件输出 - 所有日志
     file_handler = RotatingFileHandler(
         LOG_DIR / f"{name}.log",
@@ -48,7 +48,7 @@ def setup_logger(name: str, level: int = logging.INFO) -> logging.Logger:
     file_formatter = logging.Formatter(LOG_FORMAT, DATE_FORMAT)
     file_handler.setFormatter(file_formatter)
     logger.addHandler(file_handler)
-    
+
     # 错误日志单独记录
     error_handler = RotatingFileHandler(
         LOG_DIR / f"{name}_error.log",
@@ -59,7 +59,7 @@ def setup_logger(name: str, level: int = logging.INFO) -> logging.Logger:
     error_handler.setLevel(logging.ERROR)
     error_handler.setFormatter(file_formatter)
     logger.addHandler(error_handler)
-    
+
     return logger
 
 # 创建默认日志记录器

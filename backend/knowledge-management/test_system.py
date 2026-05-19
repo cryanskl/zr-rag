@@ -35,7 +35,7 @@ async def test_health_check():
     print("\n" + "="*50)
     print_info("测试 1: 健康检查")
     print("="*50)
-    
+
     try:
         async with httpx.AsyncClient() as client:
             response = await client.get("http://localhost:8000/health")
@@ -54,7 +54,7 @@ async def test_upload():
     print("\n" + "="*50)
     print_info("测试 2: 文件上传")
     print("="*50)
-    
+
     upload_data = {
         "knowledge_base_name": "测试知识库",
         "filename": "test_document.txt",
@@ -85,14 +85,14 @@ async def test_upload():
             "created_by": "test_system"
         }
     }
-    
+
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
             response = await client.post(
                 f"{BASE_URL}/upload",
                 json=upload_data
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 print_success("文件上传成功")
@@ -102,7 +102,7 @@ async def test_upload():
             else:
                 print_error(f"文件上传失败: {response.text}")
                 return None, None
-                
+
     except Exception as e:
         print_error(f"文件上传异常: {e}")
         return None, None
@@ -112,11 +112,11 @@ async def test_list_knowledge_bases():
     print("\n" + "="*50)
     print_info("测试 3: 列出知识库")
     print("="*50)
-    
+
     try:
         async with httpx.AsyncClient() as client:
             response = await client.get(f"{BASE_URL}/knowledge-bases")
-            
+
             if response.status_code == 200:
                 result = response.json()
                 print_success(f"找到 {result['total']} 个知识库")
@@ -126,7 +126,7 @@ async def test_list_knowledge_bases():
             else:
                 print_error("列出知识库失败")
                 return False
-                
+
     except Exception as e:
         print_error(f"列出知识库异常: {e}")
         return False
@@ -136,21 +136,21 @@ async def test_search(kb_name):
     print("\n" + "="*50)
     print_info("测试 4: 向量检索")
     print("="*50)
-    
+
     search_data = {
         "knowledge_base_name": kb_name,
         "query": "什么是机器学习？",
         "top_k": 3,
         "similarity_threshold": 0.0
     }
-    
+
     try:
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
                 f"{BASE_URL}/search",
                 json=search_data
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 print_success(f"检索成功，找到 {result['count']} 个相关结果")
@@ -162,7 +162,7 @@ async def test_search(kb_name):
             else:
                 print_error("检索失败")
                 return False
-                
+
     except Exception as e:
         print_error(f"检索异常: {e}")
         return False
@@ -172,13 +172,13 @@ async def test_list_files(kb_name):
     print("\n" + "="*50)
     print_info("测试 5: 列出文件")
     print("="*50)
-    
+
     try:
         async with httpx.AsyncClient() as client:
             response = await client.get(
                 f"{BASE_URL}/knowledge-base/{kb_name}/files"
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 print_success(f"找到 {result['total']} 个文件")
@@ -188,7 +188,7 @@ async def test_list_files(kb_name):
             else:
                 print_error("列出文件失败")
                 return False
-                
+
     except Exception as e:
         print_error(f"列出文件异常: {e}")
         return False
@@ -198,19 +198,19 @@ async def test_delete_file(file_id, kb_name):
     print("\n" + "="*50)
     print_info("测试 6: 删除文件")
     print("="*50)
-    
+
     delete_data = {
         "file_id": file_id,
         "knowledge_base_name": kb_name
     }
-    
+
     try:
         async with httpx.AsyncClient() as client:
             response = await client.delete(
                 f"{BASE_URL}/file",
                 json=delete_data
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 if result['success']:
@@ -223,7 +223,7 @@ async def test_delete_file(file_id, kb_name):
             else:
                 print_error("文件删除失败")
                 return False
-                
+
     except Exception as e:
         print_error(f"文件删除异常: {e}")
         return False
@@ -233,18 +233,18 @@ async def test_delete_knowledge_base(kb_name):
     print("\n" + "="*50)
     print_info("测试 7: 删除知识库")
     print("="*50)
-    
+
     delete_data = {
         "knowledge_base_name": kb_name
     }
-    
+
     try:
         async with httpx.AsyncClient() as client:
             response = await client.delete(
                 f"{BASE_URL}/knowledge-base",
                 json=delete_data
             )
-            
+
             if response.status_code == 200:
                 result = response.json()
                 if result['success']:
@@ -258,7 +258,7 @@ async def test_delete_knowledge_base(kb_name):
             else:
                 print_error("知识库删除失败")
                 return False
-                
+
     except Exception as e:
         print_error(f"知识库删除异常: {e}")
         return False
@@ -269,60 +269,60 @@ async def main():
     print("="*50)
     print(f"{Colors.BLUE}RAG知识库管理系统 - 系统测试{Colors.END}")
     print("="*50)
-    
+
     results = []
-    
+
     # 1. 健康检查
     result = await test_health_check()
     results.append(("健康检查", result))
     if not result:
         print_error("\n服务未启动或无法访问，请先启动服务")
         return
-    
+
     # 2. 上传文件
     file_id, kb_name = await test_upload()
     results.append(("文件上传", file_id is not None))
     if not file_id:
         print_error("\n文件上传失败，无法继续后续测试")
         return
-    
+
     # 等待一下，让数据完全写入
     await asyncio.sleep(2)
-    
+
     # 3. 列出知识库
     result = await test_list_knowledge_bases()
     results.append(("列出知识库", result))
-    
+
     # 4. 检索
     result = await test_search(kb_name)
     results.append(("向量检索", result))
-    
+
     # 5. 列出文件
     result = await test_list_files(kb_name)
     results.append(("列出文件", result))
-    
+
     # 6. 删除文件
     result = await test_delete_file(file_id, kb_name)
     results.append(("删除文件", result))
-    
+
     # 7. 删除知识库
     result = await test_delete_knowledge_base(kb_name)
     results.append(("删除知识库", result))
-    
+
     # 打印测试总结
     print("\n" + "="*50)
     print(f"{Colors.BLUE}测试总结{Colors.END}")
     print("="*50)
-    
+
     passed = sum(1 for _, result in results if result)
     total = len(results)
-    
+
     for test_name, result in results:
         if result:
             print_success(f"{test_name}: 通过")
         else:
             print_error(f"{test_name}: 失败")
-    
+
     print("\n" + "="*50)
     if passed == total:
         print_success(f"所有测试通过！({passed}/{total})")
@@ -341,19 +341,19 @@ if __name__ == "__main__":
 class Config:
     # 数据库配置
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./knowledge_management.db")
-    
+
     # Milvus配置
     MILVUS_HOST: str = os.getenv("MILVUS_HOST", "localhost")
     MILVUS_PORT: int = int(os.getenv("MILVUS_PORT", "19530"))
-    
+
     # Embedding配置
     EMBEDDING_MODEL_URL: str = os.getenv("EMBEDDING_MODEL_URL", "http://localhost:8080/embeddings")
     EMBEDDING_DIM: int = int(os.getenv("EMBEDDING_DIM", "768"))
-    
+
     # 系统配置
     MAX_CHUNK_SIZE: int = int(os.getenv("MAX_CHUNK_SIZE", "1000"))
     CHUNK_OVERLAP: int = int(os.getenv("CHUNK_OVERLAP", "200"))
-    
+
     # 日志配置
     LOG_LEVEL: str = os.getenv("LOG_LEVEL", "INFO")
     LOG_FILE: str = os.getenv("LOG_FILE", "knowledge_management.log")

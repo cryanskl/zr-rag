@@ -28,7 +28,7 @@ export function Settings() {
   return (
     <div className="space-y-6">
       {/* Tab Navigation */}
-      <motion.div 
+      <motion.div
         className="glass gradient-border rounded-2xl overflow-hidden"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -69,7 +69,7 @@ export function Settings() {
         <div className="p-6">
           {/* Model Configuration Tab */}
           {activeTab === 'model' && (
-            <motion.div 
+            <motion.div
               className="space-y-8"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -139,7 +139,7 @@ export function Settings() {
                     </motion.button>
                   </div>
                   {connectionStatus === 'success' && (
-                    <motion.div 
+                    <motion.div
                       className="flex items-center gap-2 text-[#00ff88] text-sm px-3 py-2 glass-strong rounded-lg border border-[rgba(0,255,136,0.2)]"
                       initial={{ opacity: 0, y: -10 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -149,7 +149,7 @@ export function Settings() {
                     </motion.div>
                   )}
                   {connectionStatus === 'error' && (
-                    <motion.div 
+                    <motion.div
                       className="flex items-center gap-2 text-[#ff3b5c] text-sm px-3 py-2 glass-strong rounded-lg border border-[rgba(255,59,92,0.2)]"
                       initial={{ opacity: 0, y: -10 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -259,7 +259,7 @@ export function Settings() {
 
           {/* Extraction Configuration Tab */}
           {activeTab === 'extraction' && (
-            <motion.div 
+            <motion.div
               className="space-y-8"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -402,7 +402,7 @@ export function Settings() {
 
           {/* Retrieval Configuration Tab */}
           {activeTab === 'retrieval' && (
-            <motion.div 
+            <motion.div
               className="space-y-8"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -450,7 +450,7 @@ export function Settings() {
                 </div>
 
                 {enableRerank && (
-                  <motion.div 
+                  <motion.div
                     className="space-y-2 ml-4 pl-4 border-l-2 border-[rgba(0,212,255,0.2)]"
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -505,7 +505,7 @@ export function Settings() {
 
           {/* General Settings Tab */}
           {activeTab === 'general' && (
-            <motion.div 
+            <motion.div
               className="space-y-6"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -558,7 +558,7 @@ export function Settings() {
                     defaultValue="/uploads/documents"
                     className="flex-1 px-4 py-3 glass-strong border border-[rgba(0,212,255,0.2)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00d4ff] text-[#e8eaed]"
                   />
-                  <motion.button 
+                  <motion.button
                     className="px-6 py-3 glass border border-[rgba(0,212,255,0.2)] rounded-xl hover:bg-[rgba(0,212,255,0.05)] transition-all text-[#e8eaed]"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
@@ -573,13 +573,13 @@ export function Settings() {
       </motion.div>
 
       {/* Bottom Action Bar */}
-      <motion.div 
+      <motion.div
         className="flex items-center justify-between"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
       >
-        <motion.button 
+        <motion.button
           className="text-[#00d4ff] hover:underline"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
@@ -588,14 +588,14 @@ export function Settings() {
         </motion.button>
 
         <div className="flex gap-3">
-          <motion.button 
+          <motion.button
             className="px-6 py-3 glass border border-[rgba(0,212,255,0.2)] rounded-xl hover:bg-[rgba(0,212,255,0.05)] transition-all text-[#e8eaed]"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
             重置
           </motion.button>
-          <motion.button 
+          <motion.button
             className="px-6 py-3 bg-gradient-to-r from-[#00d4ff] to-[#0066ff] text-[#0a0e27] rounded-xl hover:shadow-[0_0_30px_rgba(0,212,255,0.6)] transition-all relative overflow-hidden group"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}

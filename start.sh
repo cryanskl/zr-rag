@@ -78,7 +78,7 @@ if ! docker ps | grep -q "milvus-standalone"; then
     echo -e "${YELLOW}    是否自动启动 Milvus? (y/n)${NC}"
     read -t 10 -n 1 auto_start
     echo ""
-    
+
     if [[ "$auto_start" == "y" || "$auto_start" == "Y" ]]; then
         echo -e "${BLUE}    启动 Milvus...${NC}"
         cd "$SCRIPT_DIR/backend/Database/milvus_server"
@@ -103,7 +103,7 @@ echo -e "${YELLOW}  检查 Milvus 服务连接...${NC}"
 if ! curl -f http://localhost:9091/healthz > /dev/null 2>&1; then
     echo -e "${RED}    ⚠️  Milvus 服务不可用 (端口 19530)${NC}"
     echo -e "${YELLOW}    Milvus 可能正在启动中，请稍候...${NC}"
-    
+
     for i in {1..15}; do
         sleep 2
         if curl -f http://localhost:9091/healthz > /dev/null 2>&1; then
@@ -111,7 +111,7 @@ if ! curl -f http://localhost:9091/healthz > /dev/null 2>&1; then
             break
         fi
         echo -e "${YELLOW}    等待中... ($i/15)${NC}"
-        
+
         if [ $i -eq 15 ]; then
             echo -e "${RED}    ❌ Milvus 服务启动超时${NC}"
             echo -e "${YELLOW}    请检查 Milvus 日志:${NC}"
@@ -160,21 +160,21 @@ start_backend_service() {
     local port=$4
     local pid_file="pids/${name}.pid"
     local log_file="logs/${name}.log"
-    
+
     echo -e "${YELLOW}  启动 ${name} (端口 ${port})...${NC}"
-    
+
     if [ ! -f "${path}/${file}" ]; then
         echo -e "${RED}    ❌ 文件不存在: ${path}/${file}${NC}"
         return 1
     fi
-    
+
     cd "${path}"
     nohup $PYTHON_CMD "${file}" > "$SCRIPT_DIR/backend/${log_file}" 2>&1 &
     local pid=$!
     echo $pid > "$SCRIPT_DIR/backend/${pid_file}"
-    
+
     sleep 2
-    
+
     if ps -p $pid > /dev/null 2>&1; then
         echo -e "${GREEN}    ✓ ${name} 已启动 (PID: $pid)${NC}"
     else
@@ -183,7 +183,7 @@ start_backend_service() {
         tail -5 "$SCRIPT_DIR/backend/${log_file}" 2>/dev/null | sed 's/^/      /'
         return 1
     fi
-    
+
     cd "$SCRIPT_DIR/backend"
 }
 

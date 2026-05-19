@@ -98,14 +98,14 @@ def parse_bbox4(
 
     # ✅ DeepSeek-OCR 输出范围是 0-999
     DEEPSEEK_NORM_RANGE = 999.0
-    
+
     # 判断是否是归一化坐标 (0-999)
     is_deepseek_normalized = (0.0 <= min(x0, y0, a, b) <= DEEPSEEK_NORM_RANGE) and \
                              (max(x0, y0, a, b) <= DEEPSEEK_NORM_RANGE)
-    
+
     # ✅ xywh / xyxy 判断
     is_xywh = (a <= x0) or (b <= y0)
-    
+
     if is_xywh:
         x1 = x0 + max(a, 0.0)
         y1 = y0 + max(b, 0.0)
@@ -113,13 +113,13 @@ def parse_bbox4(
     else:
         x1, y1 = a, b
         mode = "xyxy"
-    
+
     # 容错排序
     if x1 < x0:
         x0, x1 = x1, x0
     if y1 < y0:
         y0, y1 = y1, y0
-    
+
     # ✅ 返回归一化的 xyxy (0-999)
     return [x0, y0, x1, y1], mode
 
@@ -135,25 +135,25 @@ def map_canvas_bbox_to_image(
     直接映射到原图,不需要考虑 padding
     """
     x0, y0, x1, y1 = bbox_canvas_xyxy
-    
+
     # ✅ 从 0-999 映射到原图坐标
     x0_ = (x0 / 999.0) * img_w
     y0_ = (y0 / 999.0) * img_h
     x1_ = (x1 / 999.0) * img_w
     y1_ = (y1 / 999.0) * img_h
-    
+
     # ✅ Clamp 到原图范围
     x0_ = max(0.0, min(float(img_w), x0_))
     y0_ = max(0.0, min(float(img_h), y0_))
     x1_ = max(0.0, min(float(img_w), x1_))
     y1_ = max(0.0, min(float(img_h), y1_))
-    
+
     # ✅ 保证顺序
     if x1_ < x0_:
         x0_, x1_ = x1_, x0_
     if y1_ < y0_:
         y0_, y1_ = y1_, y0_
-    
+
     return [x0_, y0_, x1_, y1_]
 
 
@@ -322,7 +322,7 @@ def parse_deepseek_output_to_mineru(
     middle_json_page = {"page_idx": page_idx, "page_size": [img_width, img_height], "preproc_blocks": []}
     content_list_items: List[dict] = []
     images_base64: Dict[str, str] = {}
-    
+
     # ✅ 用于收集所有 bbox (如果需要画框)
     all_bboxes = [] if draw_bbox else None
 
@@ -452,7 +452,7 @@ def parse_deepseek_output_to_mineru(
     if draw_bbox and all_bboxes:
         img_with_boxes = source_image.copy()
         draw = ImageDraw.Draw(img_with_boxes)
-        
+
         # ✅ 尝试加载字体 (如果失败则使用默认字体)
         try:
             # 优先使用支持中文的字体
@@ -462,20 +462,20 @@ def parse_deepseek_output_to_mineru(
                 font = ImageFont.truetype("arial.ttf", 16)
             except:
                 font = ImageFont.load_default()
-        
+
         for block_type, bbox in all_bboxes:
             x0, y0, x1, y1 = bbox
-            
+
             # ✅ 获取颜色 (默认红色)
             color_hex = BLOCK_TYPE_COLORS.get(block_type, "#FF0000")
             color_rgb = hex_to_rgb(color_hex)
-            
+
             # ✅ 绘制边框 (加粗)
             draw.rectangle([x0, y0, x1, y1], outline=color_rgb, width=3)
-            
+
             # ✅ 绘制标签背景 (半透明)
             label_text = block_type
-            
+
             # 获取文字边界框
             try:
                 bbox_text = draw.textbbox((x0, y0), label_text, font=font)
@@ -487,17 +487,17 @@ def parse_deepseek_output_to_mineru(
                     text_width, text_height = draw.textsize(label_text, font=font)
                 except:
                     text_width, text_height = len(label_text) * 10, 20
-            
+
             # 标签位置 (框的左上角外侧)
             label_x = x0
             label_y = max(0, y0 - text_height - 4)
-            
+
             # 绘制标签背景
             draw.rectangle(
                 [label_x, label_y, label_x + text_width + 8, label_y + text_height + 4],
                 fill=color_rgb
             )
-            
+
             # 绘制标签文字 (白色)
             draw.text(
                 (label_x + 4, label_y + 2),
@@ -505,7 +505,7 @@ def parse_deepseek_output_to_mineru(
                 fill=(255, 255, 255),
                 font=font
             )
-        
+
         page_image_base64 = image_to_base64(img_with_boxes)
 
     return model_output_page, middle_json_page, content_list_items, images_base64, page_image_base64
@@ -1026,16 +1026,16 @@ def main():
     parser.add_argument("--host", type=str, default="0.0.0.0", help="服务地址 (default: 0.0.0.0)")
     parser.add_argument("--local-files-only", action="store_true", help="仅使用本地文件加载模型")
     parser.add_argument("--workers", type=int, default=1, help="Worker 数量 (default: 1)")
-    
+
     args = parser.parse_args()
-    
+
     # 设置 CUDA 设备
     if torch.cuda.is_available():
         os.environ["CUDA_VISIBLE_DEVICES"] = str(args.gpu_id)
         print(f"🎮 使用 GPU: {args.gpu_id}")
     else:
         print("⚠️ CUDA 不可用，将使用 CPU")
-    
+
     # 初始化模型
     try:
         initialize_model(args.model_path, local_files_only=args.local_files_only)
@@ -1044,14 +1044,14 @@ def main():
         import traceback
         traceback.print_exc()
         return
-    
+
     # 启动服务
     print("\n" + "=" * 60)
     print(f"🚀 启动 DeepSeek OCR API 服务")
     print(f"📡 地址: http://{args.host}:{args.port}")
     print(f"📚 文档: http://{args.host}:{args.port}/docs")
     print("=" * 60 + "\n")
-    
+
     uvicorn.run(
         app,
         host=args.host,

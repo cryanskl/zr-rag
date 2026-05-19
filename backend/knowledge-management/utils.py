@@ -6,26 +6,26 @@ import uuid
 async def generate_embedding(text: str) -> List[float]:
     """
     调用在线embedding API生成向量
-    
+
     Args:
         text: 输入文本
-    
+
     Returns:
         向量列表
     """
     if not settings.EMBEDDING_API_KEY:
         raise ValueError("未配置EMBEDDING_API_KEY，请在配置文件或环境变量中设置")
-    
+
     headers = {
         "Authorization": f"Bearer {settings.EMBEDDING_API_KEY}",
         "Content-Type": "application/json"
     }
-    
+
     payload = {
         "model": settings.EMBEDDING_MODEL,
         "input": text
     }
-    
+
     async with httpx.AsyncClient(timeout=30.0) as client:
         try:
             response = await client.post(
@@ -34,11 +34,11 @@ async def generate_embedding(text: str) -> List[float]:
                 json=payload
             )
             response.raise_for_status()
-            
+
             result = response.json()
             embedding = result["data"][0]["embedding"]
             return embedding
-            
+
         except httpx.HTTPError as e:
             raise Exception(f"Embedding API调用失败: {str(e)}")
         except (KeyError, IndexError) as e:
@@ -47,26 +47,26 @@ async def generate_embedding(text: str) -> List[float]:
 async def generate_embeddings_batch(texts: List[str]) -> List[List[float]]:
     """
     批量生成embedding
-    
+
     Args:
         texts: 文本列表
-    
+
     Returns:
         向量列表
     """
     if not settings.EMBEDDING_API_KEY:
         raise ValueError("未配置EMBEDDING_API_KEY，请在配置文件或环境变量中设置")
-    
+
     headers = {
         "Authorization": f"Bearer {settings.EMBEDDING_API_KEY}",
         "Content-Type": "application/json"
     }
-    
+
     payload = {
         "model": settings.EMBEDDING_MODEL,
         "input": texts
     }
-    
+
     async with httpx.AsyncClient(timeout=60.0) as client:
         try:
             response = await client.post(
@@ -75,11 +75,11 @@ async def generate_embeddings_batch(texts: List[str]) -> List[List[float]]:
                 json=payload
             )
             response.raise_for_status()
-            
+
             result = response.json()
             embeddings = [item["embedding"] for item in result["data"]]
             return embeddings
-            
+
         except httpx.HTTPError as e:
             raise Exception(f"Embedding API调用失败: {str(e)}")
         except (KeyError, IndexError) as e:

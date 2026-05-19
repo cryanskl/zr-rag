@@ -17,11 +17,11 @@ output_dir = '../examples/rh/'
 def test_parse_pdf():
     from gptpdf import parse_pdf
     content, image_paths = parse_pdf(
-        pdf_path, 
-        output_dir=output_dir, 
-        api_key=api_key, 
-        base_url=base_url, 
-        model='gpt-4o', 
+        pdf_path,
+        output_dir=output_dir,
+        api_key=api_key,
+        base_url=base_url,
+        model='gpt-4o',
         gpt_worker=6
         )
     print(content)

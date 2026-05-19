@@ -100,7 +100,7 @@ export function Chat({ isV2 = false }: ChatProps) {
             const isV2KB = displayName.endsWith('_v2');
             return isV2 ? isV2KB : !isV2KB;
           });
-          
+
           // ✅ V2模式：显示名称去掉 _v2 后缀
           const processedKBs = filteredKBs.map((kb: KnowledgeBase) => {
             if (isV2 && kb.display_name.endsWith('_v2')) {
@@ -111,7 +111,7 @@ export function Chat({ isV2 = false }: ChatProps) {
             }
             return kb;
           });
-          
+
           setKnowledgeBases(processedKBs);
           if (processedKBs.length > 0) {
             setSelectedKB(processedKBs[0]);

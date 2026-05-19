@@ -167,12 +167,12 @@ def _parse_pdf_to_images(pdf_path, output_dir = './'):
         logging.info(f'parse page: {page_index}')
         rect_images = []
         rects = _parse_rects(page)
-        
+
         # 保存原始页面图片（在绘制任何标注之前）
         original_page_image = os.path.join(output_dir, f'{page_index}_original.png')
         original_pix = page.get_pixmap(matrix=fitz.Matrix(3, 3))
         original_pix.save(original_page_image)
-        
+
         for index, rect in enumerate(rects):
             fitz_rect = fitz.Rect(rect)
             # 保存页面为图片
@@ -231,12 +231,12 @@ def parse_pdf(
     @param output_dir: 输出目录
     @return: 解析后的markdown内容, 矩形图片路径列表
     """
-    
+
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
 
     image_infos = _parse_pdf_to_images(pdf_path, output_dir=output_dir)
-    
+
     # Process images with GPT
     def _process_page(index: int, image_info: Tuple[str, List[str]]) -> Tuple[int, str]:
         # 使用 OpenAI 客户端替代 Agent
@@ -245,7 +245,7 @@ def parse_pdf(
         local_prompt = prompt
         if rect_images:
             local_prompt += rect_prompt + ', '.join(rect_images)
-        
+
         # 打开图片文件
         with open(page_image, "rb") as image_file:
             # 调用 OpenAI API
@@ -265,7 +265,7 @@ def parse_pdf(
                 if not response.choices:
                     print(response)
                     return index, f"Error: Empty choices in API response for page {index+1}"
-                    
+
                 content = response.choices[0].message.content
                 return index, content
             except Exception as e:

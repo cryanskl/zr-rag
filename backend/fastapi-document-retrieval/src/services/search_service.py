@@ -12,7 +12,7 @@ class SearchService:
     def search_documents(self, search_request: SearchRequest) -> SearchResponse:
         # Perform search in the SQL database
         documents = self.db.query(Document).filter(Document.title.contains(search_request.query)).all()
-        
+
         if not documents:
             raise HTTPException(status_code=404, detail="No documents found")
 

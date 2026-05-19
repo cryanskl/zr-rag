@@ -19,7 +19,7 @@ export default function App() {
   const [selectedKnowledgeBase, setSelectedKnowledgeBase] = useState<string | null>(null);
   const [selectedDocument, setSelectedDocument] = useState<string | null>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  
+
   // 从localStorage读取版本状态，默认v1.0
   const [isV2, setIsV2] = useState(() => {
     const saved = localStorage.getItem('rag_version');
@@ -33,8 +33,8 @@ export default function App() {
     localStorage.setItem('rag_version', newVersion ? 'v2' : 'v1');
     // 显示切换提示
     toast.success(`已切换到 ${newVersion ? 'v2.0 (OCR增强版)' : 'v1.0'}`, {
-      description: newVersion 
-        ? '支持 MinerU、DeepSeek-OCR、PaddleOCR-VL' 
+      description: newVersion
+        ? '支持 MinerU、DeepSeek-OCR、PaddleOCR-VL'
         : '支持快速模式和精确模式(VLM)',
       duration: 3000,
     });
@@ -156,7 +156,7 @@ export default function App() {
           />
         </div>
       )}
-      
+
       {/* v2.0 简洁背景 */}
       {isV2 && (
         <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 0 }}>
@@ -164,15 +164,15 @@ export default function App() {
         </div>
       )}
 
-      <Sidebar 
-        activeView={activeView} 
+      <Sidebar
+        activeView={activeView}
         onNavigate={handleNavigate}
         isV2={isV2}
         onToggleVersion={handleToggleVersion}
         onCollapseChange={setSidebarCollapsed}
       />
 
-      <motion.div 
+      <motion.div
         style={{ position: 'relative', zIndex: 10, minHeight: '100vh' }}
         initial={false}
         animate={{ marginLeft: sidebarCollapsed ? '80px' : '260px' }}
@@ -200,7 +200,7 @@ export default function App() {
         </main>
       </motion.div>
 
-      <Toaster 
+      <Toaster
         theme={isV2 ? 'light' : 'dark'}
         position="top-right"
         toastOptions={{

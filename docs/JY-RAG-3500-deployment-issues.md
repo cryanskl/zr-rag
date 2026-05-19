@@ -69,16 +69,16 @@ import { ChevronDownIcon } from "lucide-react@0.487.0";
 cd /opt/JY-RAG-3500/frontend
 
 find components -type f \( -name "*.tsx" -o -name "*.ts" \) -exec sed -i -E \
-  's/"(@radix-ui\/[^"]+)@[0-9.]+"/"\1"/g; 
-   s/"(lucide-react)@[0-9.]+"/"\1"/g; 
-   s/"(class-variance-authority)@[0-9.]+"/"\1"/g; 
-   s/"(react-day-picker)@[0-9.]+"/"\1"/g; 
-   s/"(embla-carousel-react)@[0-9.]+"/"\1"/g; 
-   s/"(recharts)@[0-9.]+"/"\1"/g; 
-   s/"(cmdk)@[0-9.]+"/"\1"/g; 
-   s/"(vaul)@[0-9.]+"/"\1"/g; 
-   s/"(react-hook-form)@[0-9.]+"/"\1"/g; 
-   s/"(input-otp)@[0-9.]+"/"\1"/g; 
+  's/"(@radix-ui\/[^"]+)@[0-9.]+"/"\1"/g;
+   s/"(lucide-react)@[0-9.]+"/"\1"/g;
+   s/"(class-variance-authority)@[0-9.]+"/"\1"/g;
+   s/"(react-day-picker)@[0-9.]+"/"\1"/g;
+   s/"(embla-carousel-react)@[0-9.]+"/"\1"/g;
+   s/"(recharts)@[0-9.]+"/"\1"/g;
+   s/"(cmdk)@[0-9.]+"/"\1"/g;
+   s/"(vaul)@[0-9.]+"/"\1"/g;
+   s/"(react-hook-form)@[0-9.]+"/"\1"/g;
+   s/"(input-otp)@[0-9.]+"/"\1"/g;
    s/"(react-resizable-panels)@[0-9.]+"/"\1"/g' {} +
 ```
 
@@ -370,16 +370,16 @@ cd /opt/JY-RAG-3500/frontend
 echo ""
 echo "=== 1. 修复 UI 组件 import 版本号 ==="
 find components -type f \( -name "*.tsx" -o -name "*.ts" \) -exec sed -i -E \
-  's/"(@radix-ui\/[^"]+)@[0-9.]+"/"\1"/g; 
-   s/"(lucide-react)@[0-9.]+"/"\1"/g; 
-   s/"(class-variance-authority)@[0-9.]+"/"\1"/g; 
-   s/"(react-day-picker)@[0-9.]+"/"\1"/g; 
-   s/"(embla-carousel-react)@[0-9.]+"/"\1"/g; 
-   s/"(recharts)@[0-9.]+"/"\1"/g; 
-   s/"(cmdk)@[0-9.]+"/"\1"/g; 
-   s/"(vaul)@[0-9.]+"/"\1"/g; 
-   s/"(react-hook-form)@[0-9.]+"/"\1"/g; 
-   s/"(input-otp)@[0-9.]+"/"\1"/g; 
+  's/"(@radix-ui\/[^"]+)@[0-9.]+"/"\1"/g;
+   s/"(lucide-react)@[0-9.]+"/"\1"/g;
+   s/"(class-variance-authority)@[0-9.]+"/"\1"/g;
+   s/"(react-day-picker)@[0-9.]+"/"\1"/g;
+   s/"(embla-carousel-react)@[0-9.]+"/"\1"/g;
+   s/"(recharts)@[0-9.]+"/"\1"/g;
+   s/"(cmdk)@[0-9.]+"/"\1"/g;
+   s/"(vaul)@[0-9.]+"/"\1"/g;
+   s/"(react-hook-form)@[0-9.]+"/"\1"/g;
+   s/"(input-otp)@[0-9.]+"/"\1"/g;
    s/"(react-resizable-panels)@[0-9.]+"/"\1"/g' {} +
 echo "完成"
 

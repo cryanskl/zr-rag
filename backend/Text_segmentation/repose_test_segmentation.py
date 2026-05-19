@@ -1,12 +1,12 @@
 ﻿import requests
 import json
-import os   
+import os
 from pathlib import Path
 
 def chunk_markdown_api_from_json(json_file_path, api_url="http://192.168.110.131:8001/chunk"):
     """
     从JSON文件中读取markdown内容并发送到API进行处理
-    
+
     :param json_file_path: JSON文件路径
     :param api_url: API地址
     :return: API响应
@@ -14,15 +14,15 @@ def chunk_markdown_api_from_json(json_file_path, api_url="http://192.168.110.131
     # 读取JSON文件
     with open(json_file_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
-    
+
     # 从JSON中提取markdown内容
     markdown_text = data.get('data', {}).get('markdown', '')
-    
+
     # 提取完整的data字段作为metadata（包含images等所有字段）
     original_data = data.get('data', {}).copy()
     # 移除markdown字段，因为它会作为单独参数传递
     original_data.pop('markdown', None)
-    
+
     # 构造请求数据
     request_data = {
         "markdown": markdown_text,
@@ -38,20 +38,20 @@ def chunk_markdown_api_from_json(json_file_path, api_url="http://192.168.110.131
         },
         "metadata": original_data  # 传递完整的原始data（除了markdown）
     }
-    
+
     # 发送POST请求到API
     response = requests.post(api_url, json=request_data)
-    
+
     # 返回API响应
     return response.json()
 
 def main():
     # JSON文件路径
     json_file_path = "/home/data/nongwa/workspace/Information-Extraction/unified/output/test/accurate_result.json"
-    
+
     # API地址
     api_url = "http://192.168.110.131:8001/chunk"
-    
+
     # 调用API
     result = chunk_markdown_api_from_json(json_file_path, api_url)
     save_path = os.path.join(os.path.dirname(__file__), 'output',Path(json_file_path).parent.name, os.path.basename(json_file_path).replace('.json', '_chunk.json'))

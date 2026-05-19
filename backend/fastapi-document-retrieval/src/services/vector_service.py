@@ -10,7 +10,7 @@ class VectorService:
     def upload_vector(self, vector_data: VectorCreate) -> VectorResponse:
         # Insert vector into Milvus
         vector_id = milvus_client.insert_vector(vector_data.vector)
-        
+
         # Save vector metadata to SQL database
         new_vector = VectorCollection(
             id=vector_id,
@@ -21,7 +21,7 @@ class VectorService:
         self.db.add(new_vector)
         self.db.commit()
         self.db.refresh(new_vector)
-        
+
         return VectorResponse(id=new_vector.id, status="success")
 
     def query_vector(self, vector_id: str) -> VectorCollection:
@@ -32,9 +32,9 @@ class VectorService:
     def delete_vector(self, vector_id: str) -> str:
         # Delete vector from Milvus
         milvus_client.delete_vector(vector_id)
-        
+
         # Delete vector metadata from SQL database
         self.db.query(VectorCollection).filter(VectorCollection.id == vector_id).delete()
         self.db.commit()
-        
+
         return "Vector deleted successfully"

@@ -561,7 +561,7 @@ with pdfplumber.open("report.pdf") as pdf:
     full_text = ""
     for page in pdf.pages:
         full_text += page.extract_text()
-    
+
     # 进行文本分析
     analyze(full_text)
 ```
@@ -782,6 +782,6 @@ with pdfplumber.open("encrypted.pdf", password="pwd") as pdf:
 
 ---
 
-**报告完成时间**：2025年  
-**适用版本**：pdfplumber 0.11.x  
+**报告完成时间**：2025年
+**适用版本**：pdfplumber 0.11.x
 **评估标准**：实际项目经验 + 性能测试 + 社区反馈

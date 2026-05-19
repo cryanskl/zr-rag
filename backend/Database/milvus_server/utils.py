@@ -1074,12 +1074,12 @@ def format_error_with_trace(
     context_str = f"\n上下文信息: {context}" if context else ""
 
     # 构建错误消息
-    error_msg = f"""  
-操作: {operation}  
-错误类型: {e.__class__.__name__}  
-错误消息: {str(e)}{context_str}  
-堆栈跟踪:  
-{stack_trace}  
+    error_msg = f"""
+操作: {operation}
+错误类型: {e.__class__.__name__}
+错误消息: {str(e)}{context_str}
+堆栈跟踪:
+{stack_trace}
     """
 
     # 记录日志

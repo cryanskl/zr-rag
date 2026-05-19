@@ -11,7 +11,7 @@ class VectorService:
     def store_vector(self, file_id: str, vector: list, metadata: dict) -> UploadResponse:
         # Store the vector in Milvus
         self.milvus_client.insert_vector(file_id, vector, metadata)
-        
+
         return UploadResponse(
             filename=file_id,
             unique_id=file_id,

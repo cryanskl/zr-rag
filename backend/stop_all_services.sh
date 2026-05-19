@@ -23,33 +23,33 @@ echo -e "${BLUE}========================================${NC}\n"
 stop_service() {
     local service_name=$1
     local pid_file="pids/${service_name}.pid"
-    
+
     if [ -f "$pid_file" ]; then
         local pid=$(cat "$pid_file")
-        
+
         # 检查进程是否存在
         if ps -p $pid > /dev/null 2>&1; then
             echo -e "${YELLOW}停止 ${service_name} (PID: $pid)...${NC}"
             kill $pid 2>/dev/null || true
-            
+
             # 等待进程结束
             local count=0
             while ps -p $pid > /dev/null 2>&1 && [ $count -lt 10 ]; do
                 sleep 1
                 count=$((count + 1))
             done
-            
+
             # 如果还没结束，强制杀死
             if ps -p $pid > /dev/null 2>&1; then
                 echo -e "${YELLOW}  强制停止 ${service_name}...${NC}"
                 kill -9 $pid 2>/dev/null || true
             fi
-            
+
             echo -e "${GREEN}  ✓ ${service_name} 已停止${NC}"
         else
             echo -e "${YELLOW}  ⚠️  ${service_name} 进程不存在 (PID: $pid)${NC}"
         fi
-        
+
         rm -f "$pid_file"
     else
         echo -e "${YELLOW}  ⚠️  ${service_name} 未找到PID文件${NC}"

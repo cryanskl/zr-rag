@@ -7,9 +7,9 @@ def create_collection(collection_name: str):
         FieldSchema(name="unique_id", dtype=DataType.STRING),
         FieldSchema(name="upload_status", dtype=DataType.STRING),
     ]
-    
+
     schema = CollectionSchema(fields=fields, description="Collection for storing file metadata")
-    
+
     collection = Collection(name=collection_name, schema=schema)
     return collection
 

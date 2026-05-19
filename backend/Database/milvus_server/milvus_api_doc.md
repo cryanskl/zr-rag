@@ -1,8 +1,8 @@
 # 🧠 数据库管理模块接口文档
 
-**模块名称**：数据库管理（Milvus Vector Store API）  
-**入口文件**：`milvus_api.py`  
-**服务端口**：`8000`  
+**模块名称**：数据库管理（Milvus Vector Store API）
+**入口文件**：`milvus_api.py`
+**服务端口**：`8000`
 **启动命令**：
 ```bash
 python milvus_api.py

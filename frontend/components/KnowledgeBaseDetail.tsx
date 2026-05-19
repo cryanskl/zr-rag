@@ -49,7 +49,7 @@ export function KnowledgeBaseDetail({ collectionId, onBack, onViewDocument, isV2
 
   // 监听上传任务完成，静默更新知识库详情
   useEffect(() => {
-    const completedTasks = tasks.filter(t => 
+    const completedTasks = tasks.filter(t =>
       t.status === 'completed' && t.kbId === collectionId
     );
     if (completedTasks.length > 0) {
@@ -196,7 +196,7 @@ export function KnowledgeBaseDetail({ collectionId, onBack, onViewDocument, isV2
           `已删除文档: ${docToDelete.filename}${deletedCount > 0 ? ` (${deletedCount} 个chunks)` : ''}`,
           { duration: 3000 }
         );
-        
+
         // 等待一小段时间确保后端删除操作完成，然后刷新文档列表和统计信息
         setTimeout(() => {
           fetchKBDetails();

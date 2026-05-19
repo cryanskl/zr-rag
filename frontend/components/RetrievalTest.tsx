@@ -52,7 +52,7 @@ export function RetrievalTest() {
   return (
     <div className="space-y-6">
       {/* Query Input */}
-      <motion.div 
+      <motion.div
         className="glass gradient-border rounded-2xl p-6"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -66,7 +66,7 @@ export function RetrievalTest() {
               className="w-full min-h-[100px] px-5 py-4 glass-strong border border-[rgba(0,212,255,0.2)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00d4ff] focus:border-[#00d4ff] resize-none text-[#e8eaed] placeholder-[#94a3b8] transition-all duration-300"
             />
           </div>
-          <motion.button 
+          <motion.button
             className="w-40 h-12 bg-gradient-to-r from-[#00d4ff] to-[#0066ff] text-[#0a0e27] rounded-xl hover:shadow-[0_0_30px_rgba(0,212,255,0.6)] transition-all flex items-center justify-center gap-2 self-end relative overflow-hidden group"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -79,7 +79,7 @@ export function RetrievalTest() {
       </motion.div>
 
       {/* Configuration Panel */}
-      <motion.div 
+      <motion.div
         className="glass gradient-border rounded-2xl p-6"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -175,7 +175,7 @@ export function RetrievalTest() {
       </motion.div>
 
       {/* Results Section */}
-      <motion.div 
+      <motion.div
         className="glass gradient-border rounded-2xl p-6"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -261,7 +261,7 @@ export function RetrievalTest() {
 
                 {/* Action Buttons */}
                 <div className="flex gap-3">
-                  <motion.button 
+                  <motion.button
                     className="px-4 py-2 border border-[#00d4ff] text-[#00d4ff] rounded-xl hover:bg-[rgba(0,212,255,0.1)] transition-all flex items-center gap-2"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
@@ -269,7 +269,7 @@ export function RetrievalTest() {
                     <Eye size={16} />
                     查看完整Chunk
                   </motion.button>
-                  <motion.button 
+                  <motion.button
                     className="px-4 py-2 border border-[#00d4ff] text-[#00d4ff] rounded-xl hover:bg-[rgba(0,212,255,0.1)] transition-all"
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
@@ -284,13 +284,13 @@ export function RetrievalTest() {
       </motion.div>
 
       {/* Bottom Action Bar */}
-      <motion.div 
+      <motion.div
         className="flex gap-4"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.6 }}
       >
-        <motion.button 
+        <motion.button
           className="flex-1 px-6 py-4 glass-strong border border-[rgba(0,212,255,0.2)] rounded-xl hover:bg-[rgba(0,212,255,0.05)] hover:border-[rgba(0,212,255,0.4)] transition-all flex items-center justify-center gap-2 text-[#e8eaed] group"
           whileHover={{ scale: 1.02, y: -2 }}
           whileTap={{ scale: 0.98 }}
@@ -298,7 +298,7 @@ export function RetrievalTest() {
           <Download size={18} className="group-hover:text-[#00d4ff] transition-colors" />
           <span>导出结果</span>
         </motion.button>
-        <motion.button 
+        <motion.button
           className="flex-1 px-6 py-4 glass-strong border border-[rgba(0,212,255,0.2)] rounded-xl hover:bg-[rgba(0,212,255,0.05)] hover:border-[rgba(0,212,255,0.4)] transition-all flex items-center justify-center gap-2 text-[#e8eaed] group"
           whileHover={{ scale: 1.02, y: -2 }}
           whileTap={{ scale: 0.98 }}
@@ -306,7 +306,7 @@ export function RetrievalTest() {
           <Save size={18} className="group-hover:text-[#00d4ff] transition-colors" />
           <span>保存测试案例</span>
         </motion.button>
-        <motion.button 
+        <motion.button
           className="flex-1 px-6 py-4 bg-gradient-to-r from-[#00d4ff] to-[#0066ff] text-[#0a0e27] rounded-xl hover:shadow-[0_0_30px_rgba(0,212,255,0.6)] transition-all flex items-center justify-center gap-2 relative overflow-hidden group"
           whileHover={{ scale: 1.02, y: -2 }}
           whileTap={{ scale: 0.98 }}

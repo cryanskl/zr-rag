@@ -55,51 +55,51 @@ def convert_html_to_markdown(md_text: str) -> str:
     # 转换图片
     img_pattern = r'<div[^>]*>\s*<img\s+src="([^"]+)"[^>]*>\s*</div>'
     md_text = re.sub(img_pattern, r'![](\1)', md_text)
-    
+
     # 转换表格
     if '<table' in md_text:
         h = html2text.HTML2Text()
         h.ignore_links = False
         h.body_width = 0
-        
+
         table_pattern = r'<table[^>]*>.*?</table>'
         tables = re.findall(table_pattern, md_text, re.DOTALL)
-        
+
         for table_html in tables:
             table_md = h.handle(table_html).strip()
             md_text = md_text.replace(table_html, table_md)
-    
+
     return md_text
 
 
 def process_file(file_path: str) -> Dict[str, Any]:
     """处理文件并返回 JSON 结果"""
     outputs = pipeline.predict(input=file_path)
-    
+
     model_output_list = []
     content_list = []
     images_dict = {}
     page_images_list = []
-    
+
     for page_idx, res in enumerate(outputs):
         md_dict = res.markdown
         md_text_original = md_dict["markdown_texts"]
         md_images = md_dict["markdown_images"]
-        
+
         # 收集原始 markdown
         model_output_list.append(md_text_original)
-        
+
         # 转换图片为 base64
         for rel_path, pil_img in md_images.items():
             images_dict[rel_path] = pil_to_base64(pil_img)
-        
+
         # 提取 blocks
         parsing_list = res["parsing_res_list"]
         for bi, blk in enumerate(parsing_list):
             label = blk.label
             text = blk.content
             bbox = blk.bbox
-            
+
             content_list.append({
                 "page_idx": page_idx,
                 "block_idx": bi,
@@ -107,15 +107,15 @@ def process_file(file_path: str) -> Dict[str, Any]:
                 "text": text,
                 "bbox": bbox
             })
-        
+
         # 提取页面可视化图
         layout_det = res.img["layout_det_res"]
         page_images_list.append(pil_to_base64(layout_det))
-    
+
     # 合并并转换 markdown
     combined_md = "\n\n".join(model_output_list)
     md_content_converted = convert_html_to_markdown(combined_md)
-    
+
     # 组装最终输出
     return {
         "backend": "paddleocr-vl",
@@ -137,15 +137,15 @@ def process_file(file_path: str) -> Dict[str, Any]:
 async def startup_event():
     """启动时初始化 pipeline"""
     global pipeline
-    
+
     vl_dir = Path(VL_MODEL_DIR)
     layout_dir = Path(LAYOUT_MODEL_DIR)
-    
+
     if not vl_dir.exists():
         raise FileNotFoundError(f"VL model not found: {vl_dir}")
     if not layout_dir.exists():
         raise FileNotFoundError(f"Layout model not found: {layout_dir}")
-    
+
     pipeline = PaddleOCRVL(
         vl_rec_model_dir=str(vl_dir),
         layout_detection_model_dir=str(layout_dir)
@@ -157,7 +157,7 @@ async def startup_event():
 async def parse_document(file: UploadFile = File(...)):
     """
     解析文档（PDF 或图片）
-    
+
     Returns:
         JSON 格式的解析结果
     """
@@ -166,7 +166,7 @@ async def parse_document(file: UploadFile = File(...)):
     with open(temp_path, "wb") as f:
         content = await file.read()
         f.write(content)
-    
+
     try:
         result = process_file(temp_path)
         return JSONResponse(content=result)

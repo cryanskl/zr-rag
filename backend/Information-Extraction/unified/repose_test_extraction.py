@@ -22,16 +22,16 @@ with open(input_file, 'rb') as f:
     fast_text = fast_result['data']['markdown']
     with open(os.path.join(output_file, 'fast_text.md'), 'w') as f:
         f.write(fast_text)
-    
+
     # 保存图片
     images_dir = os.path.join(output_file, 'images')
     os.makedirs(images_dir, exist_ok=True)
-    
+
     # 遍历所有图片并保存
     for img in fast_result['data'].get('images', []):
         img_filename = img['filename']
         img_base64 = img['base64']
-        
+
         # 解码base64数据并保存图片
         img_data = base64.b64decode(img_base64)
         with open(os.path.join(images_dir, img_filename), 'wb') as f:

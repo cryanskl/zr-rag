@@ -29,7 +29,7 @@ export function Dashboard({ onNavigate, isV2 = false }: DashboardProps = {}) {
       if (result.status === 'success') {
         const data = result.data;
         const collections = data.collections || [];
-        
+
         // ✅ 根据版本过滤知识库
         // V1模式：只统计不带 _v2 后缀的
         // V2模式：只统计带 _v2 后缀的
@@ -39,14 +39,14 @@ export function Dashboard({ onNavigate, isV2 = false }: DashboardProps = {}) {
           const isV2Collection = collectionName.endsWith('_v2');
           return isV2 ? isV2Collection : !isV2Collection;
         });
-        
+
         // 重新计算统计数据（仅包含当前版本的数据）
         const totalCollections = filteredCollections.length;
-        const totalDocuments = filteredCollections.reduce((sum: number, col: any) => 
+        const totalDocuments = filteredCollections.reduce((sum: number, col: any) =>
           sum + (col.total_documents || 0), 0);
-        const totalChunks = filteredCollections.reduce((sum: number, col: any) => 
+        const totalChunks = filteredCollections.reduce((sum: number, col: any) =>
           sum + (col.total_chunks || 0), 0);
-        
+
         setStats([
           { id: 1, label: '知识库', value: String(totalCollections), unit: '个', icon: '📚', gradient: 'from-[#00d4ff] to-[#0066ff]', trend: '+0', trendUp: true },
           { id: 2, label: '文档数', value: String(totalDocuments), unit: '', icon: '📄', gradient: 'from-[#00ff88] to-[#00d4a0]', trend: '+0', trendUp: true },
@@ -162,7 +162,7 @@ export function Dashboard({ onNavigate, isV2 = false }: DashboardProps = {}) {
                   <span className="text-xs">{stat.trend}</span>
                 </div>
               </div>
-              
+
               <div className="flex items-baseline gap-1 mb-2">
                 <span className="text-4xl text-[#2d2418]">{stat.value}</span>
                 {stat.unit && <span className="text-lg text-[#5c4a3a]">{stat.unit}</span>}
@@ -178,7 +178,7 @@ export function Dashboard({ onNavigate, isV2 = false }: DashboardProps = {}) {
       </div>
 
       {/* Recent Conversations */}
-      <motion.div 
+      <motion.div
         className="glass gradient-border rounded-2xl p-6"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -222,7 +222,7 @@ export function Dashboard({ onNavigate, isV2 = false }: DashboardProps = {}) {
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#a67c52] to-[#8b7355] flex items-center justify-center flex-shrink-0 shadow-lg group-hover:shadow-[0_0_20px_rgba(166,124,82,0.4)] transition-shadow">
                 <Bot size={20} className="text-white" />
               </div>
-              
+
               <div className="flex-1 min-w-0">
                 <div className="text-[#2d2418] mb-1 group-hover:text-[#a67c52] transition-colors">{conv.title}</div>
                 <div className="flex items-center gap-2">
@@ -248,7 +248,7 @@ export function Dashboard({ onNavigate, isV2 = false }: DashboardProps = {}) {
         transition={{ duration: 0.4, delay: 0.8 }}
       >
         <h3 className="text-[#2d2418] mb-6">快速操作</h3>
-        
+
         <div className="flex gap-4">
           {quickActions.map((action, index) => (
             <motion.button

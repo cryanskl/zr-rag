@@ -64,39 +64,39 @@ def parse_headers_in_text(text: str) -> List[Dict]:
 def get_header_context(text: str, chunk_text: str, full_text: str) -> List[str]:
     """
     获取 chunk 所在的标题层级路径
-    
+
     例如: ["# 第一章", "## 1.1 介绍", "### 1.1.1 背景"]
     """
     # 在完整文本中找到这个chunk的大致位置
     chunk_start = full_text.find(chunk_text[:100] if len(chunk_text) > 100 else chunk_text)
     if chunk_start == -1:
         return []
-    
+
     # 找出这个位置之前的所有标题
     headers = parse_headers_in_text(full_text)
-    
+
     # 构建标题栈（只保留chunk之前的标题）
     relevant_headers = [h for h in headers if h["position"] < chunk_start]
-    
+
     if not relevant_headers:
         return []
-    
+
     # 构建层级路径（保持标题层级递增）
     header_path = []
     current_levels = {}
-    
+
     for h in relevant_headers:
         level = h["level"]
         title = h["title"]
-        
+
         # 清除更深层级的标题
         keys_to_remove = [k for k in current_levels.keys() if k >= level]
         for k in keys_to_remove:
             del current_levels[k]
-        
+
         # 添加当前层级
         current_levels[level] = f"{'#' * level} {title}"
-    
+
     # 返回有序的标题路径
     header_path = [current_levels[level] for level in sorted(current_levels.keys())]
     return header_path
@@ -113,7 +113,7 @@ def chunk_header_recursive_with_cross_page(
 ) -> Dict:
     """
     带标题层级追踪的 Markdown 切分（真正的 header-recursive）
-    
+
     参数:
         md_text: 输入的markdown文本
         chunk_size: 目标chunk大小
@@ -122,7 +122,7 @@ def chunk_header_recursive_with_cross_page(
         max_page_span: 单个chunk允许跨越的最大页数（默认3页，0表示不限制）
         bridge_span: 跨页桥接片段长度
         respect_headers: 是否避免跨越一级标题边界
-        
+
     输出：
     {
       "full_text": <去页标全文>,
@@ -151,7 +151,7 @@ def chunk_header_recursive_with_cross_page(
             t = sub.strip()
             # 获取这个chunk的标题层级
             headers = get_header_context(page_text, t, full_text_clean)
-            
+
             raw_chunks.append({
                 "page_start": page_no,
                 "page_end": page_no,
@@ -167,9 +167,9 @@ def chunk_header_recursive_with_cross_page(
 
     # 第二步：合并策略 - 以chunk_size为目标，考虑标题边界
     stitched = stitch_chunks_with_headers(
-        raw_chunks, 
-        chunk_size, 
-        merge_tolerance, 
+        raw_chunks,
+        chunk_size,
+        merge_tolerance,
         max_page_span,
         respect_headers
     )
@@ -204,7 +204,7 @@ def ends_with_sentence_break(s: str) -> bool:
 def has_major_header_boundary(prev_chunk: Dict, curr_chunk: Dict) -> bool:
     """
     判断两个chunk之间是否有重要的标题边界
-    
+
     如果当前chunk以一级或二级标题开头，则认为是重要边界
     """
     curr_text = curr_chunk["text"].lstrip()
@@ -214,15 +214,15 @@ def has_major_header_boundary(prev_chunk: Dict, curr_chunk: Dict) -> bool:
     return False
 
 def stitch_chunks_with_headers(
-    chunks: List[Dict], 
-    chunk_size: int, 
-    tolerance: float = 0.2, 
+    chunks: List[Dict],
+    chunk_size: int,
+    tolerance: float = 0.2,
     max_page_span: int = 3,
     respect_headers: bool = True
 ) -> List[Dict]:
     """
     带标题感知的合并策略
-    
+
     相比原版，增加了标题边界检测：
     1. 同页内，合并后不超过容忍范围 -> 合并
     2. 相邻页：
@@ -233,34 +233,34 @@ def stitch_chunks_with_headers(
     """
     if not chunks:
         return []
-    
+
     stitched = [chunks[0]]
     max_allowed = int(chunk_size * (1 + tolerance))
-    
+
     for curr in chunks[1:]:
         prev = stitched[-1]
         combined_len = len(prev["text"]) + len(curr["text"])
-        
+
         should_merge = False
-        
+
         # 新增：检查标题边界
         if respect_headers and has_major_header_boundary(prev, curr):
             # 遇到重要标题，不合并
             stitched.append(curr)
             continue
-        
+
         # 检查页数跨度限制
         if max_page_span > 0:
             potential_page_span = curr["page_end"] - prev["page_start"] + 1
             if potential_page_span > max_page_span:
                 stitched.append(curr)
                 continue
-        
+
         # 条件1: 同一页内
         if prev["page_end"] == curr["page_start"]:
             if combined_len <= max_allowed:
                 should_merge = True
-        
+
         # 条件2: 相邻页
         elif curr["pages"][0] - prev["pages"][-1] == 1:
             if combined_len <= chunk_size:
@@ -276,7 +276,7 @@ def stitch_chunks_with_headers(
                     should_merge = True
                 elif len(curr["text"]) < chunk_size * 0.3:
                     should_merge = True
-        
+
         if should_merge:
             # 执行合并
             prev["text"] = prev["text"].rstrip() + "\n" + curr["text"].lstrip()
@@ -290,7 +290,7 @@ def stitch_chunks_with_headers(
                 prev["headers"] = list(set(prev.get("headers", []) + curr["headers"]))
         else:
             stitched.append(curr)
-    
+
     return stitched
 
 # ========== 4) 跨页桥接片段（带标题信息）==========
@@ -312,7 +312,7 @@ def add_cross_page_bridges(chunks: List[Dict], bridge_span: int = 150) -> List[D
                     bridge_text = tail + "\n" + head
                     # 桥接chunk继承前一个chunk的标题信息
                     bridge_headers = c.get("headers", [])
-                    
+
                     out.append({
                         "page_start": c["page_end"],
                         "page_end": n["page_start"],
@@ -330,7 +330,7 @@ def add_cross_page_bridges(chunks: List[Dict], bridge_span: int = 150) -> List[D
 if __name__ == "__main__":
     # 示例：使用带页码标记的markdown文件
     md_path = "/home/data/nongwa/workspace/Information-Extraction/unified/output/阿里开发手册-泰山版_1/accurate_text.md"
-    
+
     try:
         with open(md_path, "r", encoding="utf-8") as f:
             md_text = f.read()
@@ -367,7 +367,7 @@ if __name__ == "__main__":
 
 【强制】Java 类库中定义的可以通过预检查方式规避的RuntimeException异常不应该通过catch 的方式来处理。
 """
-    
+
     # 执行切分
     data = chunk_header_recursive_with_cross_page(
         md_text,
@@ -378,12 +378,12 @@ if __name__ == "__main__":
         bridge_span=150,
         respect_headers=True  # 启用标题边界检测
     )
-    
+
     print("=" * 80)
     print(f"✓ Header-Recursive 切分完成")
     print(f"  总chunk数: {len(data['chunks'])}")
     print("=" * 80)
-    
+
     for i, chunk in enumerate(data["chunks"], 1):
         print(f"\n[Chunk {i}]")
         print(f"  页码: {chunk['pages']}")
@@ -394,7 +394,7 @@ if __name__ == "__main__":
         print(f"  表格: {chunk.get('is_table_like', False)}")
         print(f"  文本预览:\n{chunk['text'][:150]}...")
         print("-" * 80)
-    
+
     # 统计信息
     print("\n" + "=" * 80)
     print("统计信息:")

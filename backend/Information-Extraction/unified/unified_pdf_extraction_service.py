@@ -15,19 +15,19 @@ import uuid
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 from pathlib import Path
-from fastapi import FastAPI, File, UploadFile, Form, HTTPException 
-from fastapi.responses import JSONResponse, FileResponse 
-from fastapi.middleware.cors import CORSMiddleware 
-from fastapi.staticfiles import StaticFiles 
-from pydantic import BaseModel 
+from fastapi import FastAPI, File, UploadFile, Form, HTTPException
+from fastapi.responses import JSONResponse, FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 import pymupdf4llm
-import fitz 
-from PIL import Image 
+import fitz
+from PIL import Image
 from pdf2image import convert_from_bytes
-import uvicorn 
-import httpx 
+import uvicorn
+import httpx
 from llm_extraction import PAGES_PER_REQUEST, CONCURRENT_REQUESTS
-from dotenv import load_dotenv 
+from dotenv import load_dotenv
 
 # 加载 backend/.env 文件
 env_path = Path(__file__).parent.parent.parent.parent / '.env'
@@ -127,7 +127,7 @@ class ExtractionResult:
     time_cost: Dict[str, float] = None
     page_images: List[Image.Image] = None
     per_page_results: List[Dict[str, Any]] = None
-    
+
     def __post_init__(self):
         if self.tables is None:
             self.tables = []
@@ -149,32 +149,32 @@ class ExtractionResult:
 
 class PDFExtractionService:
     """统一的PDF提取服务"""
-    
+
     def __init__(self):
-        self.default_pages_per_request = PAGES_PER_REQUEST  
+        self.default_pages_per_request = PAGES_PER_REQUEST
         self.default_concurrent_requests = CONCURRENT_REQUESTS
         self.default_dpi = 100
-    
+
     async def extract_fast(self, file_path: str, original_filename: Optional[str] = None) -> Dict[str, Any]:
         """快速模式：使用PyMuPDF4LLM提取
 
         1. 页码标记：在每页开头加 {{第X页}}，方便后续分页处理
         2. 图片提取：提取PDF中的图片（不是截图整页），返回 base64
         3. 给每页生成完整截图
-        
+
         """
-        
+
         # 获取文件名
         filename = original_filename or Path(file_path).name
-        
+
         pdf_path = Path(file_path)
         if not pdf_path.exists():
             raise FileNotFoundError(f"文件不存在: {file_path}")
-        
+
         temp_dir = Path(tempfile.mkdtemp())
         temp_images_dir = temp_dir / "images"
         temp_images_dir.mkdir(exist_ok=True)
-        
+
         md_data = pymupdf4llm.to_markdown(
             str(pdf_path),
             page_chunks=True,
@@ -183,12 +183,12 @@ class PDFExtractionService:
             image_format="png",
             dpi=150
         )
-        
+
         doc = fitz.open(str(pdf_path))
         total_pages = len(doc)
-        
+
         markdown_parts = []
-        
+
         if isinstance(md_data, list):
             for idx, page_data in enumerate(md_data):
                 page_num = idx + 1
@@ -196,13 +196,13 @@ class PDFExtractionService:
                     text = page_data.get('text', '')
                 else:
                     text = str(page_data)
-                
+
                 text = text.replace(str(temp_images_dir.absolute()), "images")
                 markdown_parts.append(f"{{{{第{page_num}页}}}}\n{text}\n")
         else:
             text = str(md_data)
             text = text.replace(str(temp_images_dir.absolute()), "images")
-            
+
             if "-----" in text or "---" in text:
                 pages = text.split("-----") if "-----" in text else text.split("---")
                 for idx, page_text in enumerate(pages):
@@ -213,9 +213,9 @@ class PDFExtractionService:
                 for page_num in range(1, total_pages + 1):
                     markdown_parts.append(f"{{{{第{page_num}页}}}}\n")
                 markdown_parts.append(text)
-        
+
         images_data = []
-        
+
         for img_file in sorted(temp_images_dir.glob("*.png")):
             try:
                 img = Image.open(img_file)
@@ -223,60 +223,60 @@ class PDFExtractionService:
                 img.save(buffer, format='PNG')
                 buffer.seek(0)
                 img_base64 = base64.b64encode(buffer.read()).decode('utf-8')
-                
+
                 filename = img_file.name
                 page_num = 1
                 match = re.search(r'(\d+)', filename)
                 if match:
                     page_num = int(match.group(1))
-                
+
                 images_data.append({
                     "filename": filename,
                     "base64": img_base64,
                     "page_num": page_num
                 })
-                                
+
             except Exception as e:
                 raise HTTPException(status_code=500, detail=f"处理图片失败 {img_file.name}: {e}")
-        
+
         for page_num in range(total_pages):
             page = doc[page_num]
-            
+
             try:
                 pix = page.get_pixmap(matrix=fitz.Matrix(2, 2))
                 img_data = pix.tobytes("png")
                 img = Image.open(io.BytesIO(img_data))
-                
+
                 buffer = io.BytesIO()
                 img.save(buffer, format='PNG')
                 buffer.seek(0)
                 img_base64 = base64.b64encode(buffer.read()).decode('utf-8')
-                
+
                 filename = f"page_{page_num + 1}_full.png"
                 images_data.append({
                     "filename": filename,
                     "base64": img_base64,
                     "page_num": page_num + 1
                 })
-                
+
                 markdown_parts.append(f"\n![{filename}](images/{filename})\n")
                 pix = None
-                
+
             except Exception as e:
                 raise HTTPException(status_code=500, detail=f"截图失败: {e}")
-        
+
         doc.close()
-        
+
         try:
             shutil.rmtree(temp_dir)
         except:
             pass
-        
+
         final_markdown = "".join(markdown_parts)
-        
-        
+
+
         return {
-            "filename": filename,  
+            "filename": filename,
             "markdown": final_markdown,
             "images": images_data,
             "metadata": {
@@ -284,7 +284,7 @@ class PDFExtractionService:
                 "total_images": len(images_data)
             }
         }
-    
+
     async def extract_accurate(
         self,
         file_path: str,
@@ -294,41 +294,41 @@ class PDFExtractionService:
         original_filename: Optional[str] = None  # 添加原始文件名参数
     ) -> Dict[str, Any]:
         """精确模式:使用LLM提取"""
- 
+
         from llm_extraction import PDFMultimodalExtractor
-        
+
         extractor = PDFMultimodalExtractor(
             model_url=model_url,
             api_key=api_key,
             model_name=model_name,
             pages_per_request=self.default_pages_per_request
         )
-        
+
         # 临时修改文件名（用于显示和结果中）
         if original_filename:
             # 在提取前，可以将原始文件名传递给extractor
             result = await extractor.extract_from_pdf(file_path, original_filename=original_filename)
         else:
             result = await extractor.extract_from_pdf(file_path)
-        
+
         # 直接使用大模型返回的markdown（已包含所有内容和正确的页码）
         # markdown中的 ## 第X页 是大模型输出的，{{第X页}} 是我们添加的标识符
         markdown_parts = []
-        
+
         for page_result in result.per_page_results:
             page_num = page_result['page_num']
             page_markdown = page_result.get('markdown', '')
-            
+
             # 添加页码标识符（用于分隔不同页面）
             markdown_parts.append(f"{{{{第{page_num}页}}}}\n{page_markdown}\n")
-        
+
         final_markdown = "".join(markdown_parts)
-        
+
         total_image_descriptions = sum(len(p.get('images', [])) for p in result.per_page_results)
-          
+
         # 获取文件名（不包含路径）
         filename = original_filename or Path(file_path).name
-        
+
         return {
             "filename": filename,  # 添加文件名字段
             "markdown": final_markdown,
@@ -342,52 +342,52 @@ class PDFExtractionService:
                 "time_cost": result.time_cost
             }
         }
-    
+
     async def extract_from_pdf(self, pdf_path: str, original_filename: Optional[str] = None) -> ExtractionResult:
         """从PDF文件中提取完整信息"""
         import time
         overall_start = time.time()
-        
+
         # 优先使用原始文件名，否则从路径提取
         filename = original_filename or Path(pdf_path).name
         print(f"filename: {filename}")
-        
+
         print(f"开始处理PDF: {pdf_path}")
         print("="*60)
-        
+
         # PDF转图片
         convert_start = time.time()
         images = self.pdf_to_images(pdf_path)
         self.pdf_convert_time = time.time() - convert_start
         total_pages = len(images)
         print(f"PDF转换完成: {total_pages} 页 (耗时: {self.pdf_convert_time:.2f}秒)")
-        
+
         # 批量处理页面
         per_page_results = []
         all_tables = []
         all_formulas = []
-        
+
         for i in range(0, total_pages, self.pages_per_request):
             batch_images = images[i:i + self.pages_per_request]
             batch_page_nums = list(range(i + 1, min(i + 1 + self.pages_per_request, total_pages + 1)))
-            
+
             image_base64_list = [self.image_to_base64(img) for img in batch_images]
-            
+
             result = await self.call_multimodal_api(
                 image_base64_list=image_base64_list,
                 page_nums=batch_page_nums,
                 total_pages=total_pages
             )
-            
+
             per_page_results.extend(result['per_page_results'])
             all_tables.extend(result.get('tables', []))
             all_formulas.extend(result.get('formulas', []))
-        
+
         # 组装最终markdown
         final_markdown = ""
         for page_result in per_page_results:
             final_markdown += page_result.get('markdown', '') + "\n\n"
-        
+
         # 统计信息
         metadata = {
             "total_pages": total_pages,
@@ -395,20 +395,20 @@ class PDFExtractionService:
             "total_formulas": len(all_formulas),
             "model": self.model_name
         }
-        
+
         token_usage = {
             "prompt_tokens": self.total_prompt_tokens,
             "completion_tokens": self.total_completion_tokens,
             "total_tokens": self.total_tokens
         }
-        
+
         self.total_time = time.time() - overall_start
         time_cost = {
             "pdf_convert_time": round(self.pdf_convert_time, 2),
             "api_call_time": round(self.api_call_time, 2),
             "total_time": round(self.total_time, 2)
         }
-        
+
         print("\n" + "="*60)
         print("✓ 提取完成")
         print(f"  总页数: {total_pages}")
@@ -417,7 +417,7 @@ class PDFExtractionService:
         print(f"  Token使用: {self.total_tokens:,} (提示: {self.total_prompt_tokens:,}, 完成: {self.total_completion_tokens:,})")
         print(f"  耗时: PDF转换 {self.pdf_convert_time:.2f}s + API调用 {self.api_call_time:.2f}s = 总计 {self.total_time:.2f}s")
         print("="*60 + "\n")
-        
+
         return ExtractionResult(
             filename=filename,
             markdown_content=final_markdown,
@@ -971,7 +971,7 @@ async def upload_pdf_v2(
 ):
     """
     上传 PDF 文件并可选自动提取和切分 (OCR 2.0版本)
-    
+
     Args:
         file: PDF 文件
         knowledge_base_id: 知识库 ID（可选）
@@ -982,14 +982,14 @@ async def upload_pdf_v2(
         chunk_size: 目标chunk大小（默认 1500）
         chunk_overlap: chunk重叠长度（默认 200）
         max_page_span: 最大跨页数（默认 3）
-    
+
     Returns:
         上传结果，包含文件信息、提取结果和切分结果（如果启用）
     """
     try:
         # 导入OCR v2提取器
         from ocr_v2_extractors import create_ocr_extractor
-        
+
         # 1. 验证文件类型
         if not file.filename or not file.filename.lower().endswith('.pdf'):
             return UploadResponse(
@@ -1054,19 +1054,19 @@ async def upload_pdf_v2(
             try:
                 # 创建OCR提取器
                 extractor = create_ocr_extractor(extraction_mode)
-                
+
                 # 执行OCR提取
                 extraction_result = await extractor.extract(file_path)
-                
+
                 # 保存提取结果
                 extraction_dir = EXTRACTION_RESULTS_DIR / file_id
                 extraction_dir.mkdir(parents=True, exist_ok=True)
-                
+
                 # 1. 保存 Markdown 文件
                 result_file = extraction_dir / f"{extraction_mode}_extraction.md"
                 with open(result_file, 'w', encoding='utf-8') as f:
                     f.write(extraction_result['markdown'])
-                
+
                 # 2. 保存完整的原始 API 返回数据（output.json）
                 raw_data = extraction_result.get('raw_data', {})
                 if raw_data:
@@ -1082,11 +1082,11 @@ async def upload_pdf_v2(
                         }
                         json.dump(output_data, f, ensure_ascii=False, indent=2)
                     print(f"  ✓ 保存完整数据: {output_json_file}")
-                
+
                 # 3. 分开保存 layout_info 的各个部分（如果存在）
                 layout_info = extraction_result.get('layout_info', {})
                 saved_layout_files = {}
-                
+
                 if layout_info:
                     # 保存 middle_json
                     if layout_info.get('middle_json'):
@@ -1094,21 +1094,21 @@ async def upload_pdf_v2(
                         with open(middle_json_file, 'w', encoding='utf-8') as f:
                             json.dump(layout_info['middle_json'], f, ensure_ascii=False, indent=2)
                         saved_layout_files['middle_json'] = str(middle_json_file)
-                    
+
                     # 保存 model_output
                     if layout_info.get('model_output'):
                         model_output_file = extraction_dir / f"{extraction_mode}_model_output.json"
                         with open(model_output_file, 'w', encoding='utf-8') as f:
                             json.dump(layout_info['model_output'], f, ensure_ascii=False, indent=2)
                         saved_layout_files['model_output'] = str(model_output_file)
-                    
+
                     # 保存 content_list
                     if layout_info.get('content_list'):
                         content_list_file = extraction_dir / f"{extraction_mode}_content_list.json"
                         with open(content_list_file, 'w', encoding='utf-8') as f:
                             json.dump(layout_info['content_list'], f, ensure_ascii=False, indent=2)
                         saved_layout_files['content_list'] = str(content_list_file)
-                
+
                 # 4. 保存轻量级元数据（不包含大的 layout_info 内容）
                 metadata_file = extraction_dir / f"{extraction_mode}_metadata.json"
                 with open(metadata_file, 'w', encoding='utf-8') as f:
@@ -1121,11 +1121,11 @@ async def upload_pdf_v2(
                         'extraction_time': datetime.now().isoformat(),
                         'layout_files': saved_layout_files  # 只保存文件路径引用
                     }, f, ensure_ascii=False, indent=2)
-                
+
                 print(f"✓ OCR 2.0提取完成 ({extraction_mode})")
                 print(f"  - 总页数: {extraction_result['total_pages']}")
                 print(f"  - 图片数: {extraction_result['total_images']}")
-                
+
                 response_data['extraction'] = {
                     'status': 'completed',
                     'method': extraction_mode,
@@ -1150,7 +1150,7 @@ async def upload_pdf_v2(
                     print(f"  - Chunk 大小: {chunk_size}")
                     print(f"  - 重叠: {chunk_overlap}")
                     print(f"  - 最大跨页: {max_page_span}")
-                    
+
                     try:
                         # 构建完整的 output.json 格式（符合 /chunk/v2 端点的要求）
                         result_key = safe_filename.replace('.pdf', '')
@@ -1161,14 +1161,14 @@ async def upload_pdf_v2(
                                 result_key: raw_data
                             }
                         }
-                        
+
                         print(f"\n📦 准备调用切分服务:")
                         print(f"  - URL: {CHUNKING_SERVICE_URL}/chunk/v2")
                         print(f"  - Result Key: {result_key}")
                         print(f"  - Output JSON 包含字段: {list(raw_data.keys())}")
                         print(f"  - 是否有 images: {'images' in raw_data}")
                         print(f"  - 是否有 page_images: {'page_images' in raw_data}")
-                        
+
                         # 调用切分服务 v2 端点
                         chunk_url = f"{CHUNKING_SERVICE_URL}/chunk/v2"
                         chunk_payload = {
@@ -1188,22 +1188,22 @@ async def upload_pdf_v2(
                         print(f"\n🌐 调用切分服务...")
                         async with httpx.AsyncClient(timeout=300.0) as client:
                             chunk_response = await client.post(chunk_url, json=chunk_payload)
-                        
+
                         print(f"  - 响应状态码: {chunk_response.status_code}")
 
                         if chunk_response.status_code == 200:
                             chunked_output_json = chunk_response.json()
-                            
+
                             # 从返回的 output.json 中提取 chunks 和统计信息
                             result_data = chunked_output_json.get('results', {}).get(result_key, {})
                             chunks = result_data.get('chunks', [])
                             chunk_stats = result_data.get('chunk_stats', {})
-                            
+
                             # 保存切分后的完整 output.json
                             chunked_output_file = extraction_dir / f"{extraction_mode}_chunked_output.json"
                             with open(chunked_output_file, 'w', encoding='utf-8') as f:
                                 json.dump(chunked_output_json, f, ensure_ascii=False, indent=2)
-                            
+
                             print("\n" + "="*80)
                             print("✅ OCR 2.0 切分完成")
                             print("="*80)
@@ -1214,10 +1214,10 @@ async def upload_pdf_v2(
                             print(f"  - 单页块: {chunk_stats.get('single_page_chunks', 0)}")
                             print(f"  - 表格块: {chunk_stats.get('table_chunks', 0)}")
                             print(f"  - 平均长度: {chunk_stats.get('avg_chunk_length', 0):.0f} 字符")
-                            
+
                             print(f"\n💾 保存文件:")
                             print(f"  - 切分结果: {chunked_output_file}")
-                            
+
                             # 打印前2个 chunks 的详细信息
                             print(f"\n📝 前 2 个 chunks 预览:")
                             for i, chunk in enumerate(chunks[:2]):
@@ -1228,7 +1228,7 @@ async def upload_pdf_v2(
                                 print(f"    - 桥接: {chunk.get('cross_page_bridge', False)}")
                                 print(f"    - 文本: {chunk['text'][:60]}...")
                             print("="*80 + "\n")
-                            
+
                             response_data['chunking'] = {
                                 'status': 'completed',
                                 'method': chunking_method,
@@ -1246,7 +1246,7 @@ async def upload_pdf_v2(
                                 print("="*80)
                                 print(f"  - Collection: {knowledge_base_id}")
                                 print(f"  - Chunks数量: {len(chunks)}")
-                                
+
                                 try:
                                     # 调用 Milvus API V2 端点
                                     storage_url = f"{MILVUS_API_URL}/upload_json/v2"
@@ -1256,21 +1256,21 @@ async def upload_pdf_v2(
                                         'output_json': chunked_output_json,  # 传递完整的 output.json
                                         'result_key': result_key
                                     }
-                                    
+
                                     print(f"\n🌐 调用 Milvus API V2...")
                                     print(f"  - URL: {storage_url}")
                                     print(f"  - Collection: {knowledge_base_id}")
                                     print(f"  - File ID: {file_id}")
                                     print(f"  - Result Key: {result_key}")
-                                    
+
                                     async with httpx.AsyncClient(timeout=300.0) as client:
                                         storage_response = await client.post(storage_url, json=storage_payload)
-                                    
+
                                     print(f"  - 响应状态码: {storage_response.status_code}")
-                                    
+
                                     if storage_response.status_code == 200:
                                         storage_result = storage_response.json()
-                                        
+
                                         print("\n" + "="*80)
                                         print("✅ OCR 2.0 数据存储完成")
                                         print("="*80)
@@ -1279,7 +1279,7 @@ async def upload_pdf_v2(
                                         print(f"  - Backend: {storage_result.get('backend')}")
                                         print(f"  - Version: {storage_result.get('version')}")
                                         print("="*80 + "\n")
-                                        
+
                                         response_data['storage'] = {
                                             'status': 'completed',
                                             'collection_id': knowledge_base_id,
@@ -1380,45 +1380,45 @@ async def upload_pdf_v2(
 async def extract_fast(file: UploadFile = File(...)):
     """
     快速模式提取
-    
+
     - **file**: PDF文件
-    
+
     返回markdown内容和提取的图片（base64编码）
     """
     temp_file = None
     try:
         # 打印上传的文件名
         print(f"收到文件: {file.filename}")
-        
+
         # 保存上传的文件到临时位置
         temp_file = tempfile.NamedTemporaryFile(delete=False, suffix='.pdf')
         content = await file.read()
         temp_file.write(content)
         temp_file.close()
-        
+
         # 执行提取
         result = await service.extract_fast(
-            file_path=temp_file.name, 
+            file_path=temp_file.name,
             original_filename=file.filename  # 添加这一行
         )
-        
+
         # 只返回文件名部分，不包含路径
         filename_only = Path(file.filename).name if file.filename else None
-        
+
         return ExtractionResponse(
             success=True,
             message="快速提取成功",
             filename=filename_only,  # 只返回文件名部分
             data=result
         )
-        
+
     except Exception as e:
         print(f"快速提取失败: {e}")
         import traceback
         traceback.print_exc()
         # 只返回文件名部分，不包含路径
         filename_only = Path(file.filename).name if file.filename else None
-        
+
         return ExtractionResponse(
             success=False,
             message="快速提取失败",
@@ -1560,14 +1560,14 @@ async def health_check():
 async def debug_extract(pdf_path: str, mode: str = "fast", **kwargs):
     """
     调试模式 - 可以直接调用提取功能进行测试
-    
+
     Args:
         pdf_path: PDF文件路径
         mode: 提取模式，"fast" 或 "accurate"
         **kwargs: 其他参数，根据模式可能需要api_key, model_name, model_url
     """
     service = PDFExtractionService()
-    
+
     try:
         if mode == "fast":
             print(f"开始快速模式提取: {pdf_path}")
@@ -1577,16 +1577,16 @@ async def debug_extract(pdf_path: str, mode: str = "fast", **kwargs):
             print(f"  图片数: {result['metadata']['total_images']}")
             print(f"  Markdown长度: {len(result['markdown'])} 字符")
             return result
-            
+
         elif mode == "accurate":
             print(f"开始精确模式提取: {pdf_path}")
             api_key = kwargs.get('api_key', '')
             model_name = kwargs.get('model_name', '')
             model_url = kwargs.get('model_url', '')
-            
+
             if not all([api_key, model_name, model_url]):
                 raise ValueError("精确模式需要提供 api_key, model_name, model_url 参数")
-                
+
             result = await service.extract_accurate(
                 file_path=pdf_path,
                 api_key=api_key,
@@ -1599,10 +1599,10 @@ async def debug_extract(pdf_path: str, mode: str = "fast", **kwargs):
             print(f"  公式数: {result['metadata']['total_formulas']}")
             print(f"  Markdown长度: {len(result['markdown'])} 字符")
             return result
-            
+
         else:
             raise ValueError(f"不支持的模式: {mode}")
-            
+
     except Exception as e:
         print(f"提取过程中发生错误: {e}")
         import traceback
@@ -1624,10 +1624,10 @@ if __name__ == "__main__":
         test_file_path  ="/home/MuyuWorkSpace/01_TrafficProject/Multimodal_RAG/backend/data/阿里开发手册-泰山版.pdf" # 这里替换成自己的
 
         run_debug_mode(
-            test_file_path, 
+            test_file_path,
             "fast",  # 或者 "accurate"
-            api_key=os.getenv("API_KEY")    , 
-            model_name=os.getenv("MODEL_NAME"), 
+            api_key=os.getenv("API_KEY")    ,
+            model_name=os.getenv("MODEL_NAME"),
             model_url=os.getenv("MODEL_URL"))
     else:
         # 启动Web服务

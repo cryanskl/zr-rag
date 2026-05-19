@@ -178,11 +178,11 @@ doc.save("modified.pdf")
 PyMuPDF原始输出：
 ```
 《Java 开发手册》是阿里巴巴集团技术团队的集体智慧结晶和经验总结，经历了多次大规模一
- 
- 
- 
+
+
+
 线实战的检验及不断完善，公开到业界后，众多社区开发者踊跃参与，共同打磨完善，系统化地整理
- 
+
 成册，当前的版本是泰山版。
 ```
 
@@ -255,7 +255,7 @@ for block in text_dict["blocks"]:
 text_instances = page.search_for("Python")
 for inst in text_instances:
     print(f"找到位置: {inst}")  # Rect对象
-    
+
     # 高亮显示
     highlight = page.add_highlight_annot(inst)
 ```
@@ -279,7 +279,7 @@ tables = page.find_tables()
 # 检查表格数量
 if tables:
     print(f"找到 {len(tables.tables)} 个表格")
-    
+
     # 遍历表格
     for table in tables.tables:
         print(f"表格边界: {table.bbox}")
@@ -293,7 +293,7 @@ if tables:
 # 提取表格数据
 for table in tables.tables:
     data = table.extract()
-    
+
     # data是二维数组
     for row in data:
         print(row)
@@ -344,10 +344,10 @@ print(f"图片数量: {len(img_list)}")
 for img_index, img in enumerate(img_list):
     xref = img[0]  # 图片引用号
     base_image = doc.extract_image(xref)
-    
+
     image_bytes = base_image["image"]  # 图片字节数据
     image_ext = base_image["ext"]      # 图片格式(png/jpg)
-    
+
     # 保存图片
     with open(f"image_{img_index}.{image_ext}", "wb") as f:
         f.write(image_bytes)
@@ -949,11 +949,11 @@ cleaned_text = clean_text(text)
 def process_pdf_batch(pdf_paths):
     """批量处理PDF"""
     results = []
-    
+
     for pdf_path in pdf_paths:
         try:
             doc = fitz.open(pdf_path)
-            
+
             for page_num in range(len(doc)):
                 page = doc[page_num]
                 text = page.get_text()
@@ -962,12 +962,12 @@ def process_pdf_batch(pdf_paths):
                     'page': page_num + 1,
                     'text': text
                 })
-            
+
             doc.close()
-            
+
         except Exception as e:
             print(f"处理 {pdf_path} 失败: {e}")
-    
+
     return results
 ```
 
@@ -1089,6 +1089,6 @@ if doc.is_encrypted:
 
 ---
 
-**报告完成时间**：2025年  
-**适用版本**：PyMuPDF 1.24.x  
+**报告完成时间**：2025年
+**适用版本**：PyMuPDF 1.24.x
 **评估标准**：实际项目经验 + 性能测试 + 社区反馈

@@ -69,7 +69,7 @@ see [examples/gptpdf_Quick_Tour.ipynb](examples/gptpdf_Quick_Tour.ipynb)
 
 ### parse_pdf
 
-**Function**: 
+**Function**:
 ```
 def parse_pdf(
         pdf_path: str,
@@ -87,32 +87,32 @@ Parses a PDF file into a Markdown file and returns the Markdown content along wi
 
 **Parameters**:
 
-- **pdf_path**: *str*  
+- **pdf_path**: *str*
   Path to the PDF file
 
-- **output_dir**: *str*, default: './'  
+- **output_dir**: *str*, default: './'
   Output directory to store all images and the Markdown file
 
-- **api_key**: *Optional[str]*, optional  
+- **api_key**: *Optional[str]*, optional
   OpenAI API key. If not provided, the `OPENAI_API_KEY` environment variable will be used.
 
-- **base_url**: *Optional[str]*, optional  
+- **base_url**: *Optional[str]*, optional
   OpenAI base URL. If not provided, the `OPENAI_BASE_URL` environment variable will be used. This can be modified to call other large model services with OpenAI API interfaces, such as `GLM-4V`.
 
-- **model**: *str*, default: 'gpt-4o'  
+- **model**: *str*, default: 'gpt-4o'
   OpenAI API formatted multimodal large model. If you need to use other models, such as:
-  - [qwen-vl-max](https://help.aliyun.com/zh/dashscope/developer-reference/compatibility-of-openai-with-dashscope) 
+  - [qwen-vl-max](https://help.aliyun.com/zh/dashscope/developer-reference/compatibility-of-openai-with-dashscope)
   - [GLM-4V](https://open.bigmodel.cn/dev/api#glm-4v)
-  - [Yi-Vision](https://platform.lingyiwanwu.com/docs) 
+  - [Yi-Vision](https://platform.lingyiwanwu.com/docs)
   - Azure OpenAI, by setting the `base_url` to `https://xxxx.openai.azure.com/` to use Azure OpenAI, where `api_key` is the Azure API key, and the model is similar to `azure_xxxx`, where `xxxx` is the deployed model name (tested).
 
-- **verbose**: *bool*, default: False  
+- **verbose**: *bool*, default: False
   Verbose mode. When enabled, the content parsed by the large model will be displayed in the command line.
 
-- **gpt_worker**: *int*, default: 1  
+- **gpt_worker**: *int*, default: 1
   Number of GPT parsing worker threads. If your machine has better performance, you can increase this value to speed up the parsing.
 
-- **prompt**: *dict*, optional  
+- **prompt**: *dict*, optional
   If the model you are using does not match the default prompt provided in this repository and cannot achieve the best results, we support adding custom prompts. The prompts in the repository are divided into three parts:
   - `prompt`: Mainly used to guide the model on how to process and convert text content in images.
   - `rect_prompt`: Used to handle cases where specific areas (such as tables or images) are marked in the image.

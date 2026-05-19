@@ -4,7 +4,7 @@
 
 **J. Staroń¹², A. Dudzik¹, E. Niedziałkowska¹, P. Nowak¹, A. Hogendorf²³, A. Michalak-Zym¹, D. B. Napruszewska¹, A. Jarzębski⁴⁵, K. Szymańska⁴, W. Białas⁶, M. Szaleniec¹✉**
 
-Received: 14 April 2016 / Revised: 25 August 2016 / Accepted: 20 September 2016 / Published online: 11 October 2016  
+Received: 14 April 2016 / Revised: 25 August 2016 / Accepted: 20 September 2016 / Published online: 11 October 2016
 © Springer-Verlag Berlin Heidelberg 2016
 
 ### Abstract
@@ -107,7 +107,7 @@ Fig. 2 Reaction medium optimization for cholesterol-4-en-3-one. a Initial volume
 
 For cholecalciferol (Fig. 3a), the optimum reaction medium conditions were found to be 6–8 % (w/v) HBC and 5 % (v/v) EGME while for cholesterol (Fig. 3b): 6–9 % (w/v) HBC and 2.5 % (v/v) EGME. Initial substrate concentrations reached 0.52 g/L for cholecalciferol and 0.32 g/L for cholesterol, respectively.
 
-Aerobic vs. anaerobic atmosphere 
+Aerobic vs. anaerobic atmosphere
 
 The enzymes of the EBDH class, including S25DH, were reported to be oxygen sensitive, especially in their reduced state (Dermer and Fuchs 2012; Szaleniec et al. 2007; Tataruch et al. 2014). Despite some contradicting reports (Wamke et al. 2016), we decided to assess the influence of an oxygen-containing atmosphere on the long-term performance of the S25DH catalyst. Two 8-mL batch reactors were prepared for the hydroxylation of 7-dehydrocholesterol: one under aerobic conditions and the other in a glove box (97 % $N_2/3$ % $H_2$) (Fig. 4, Fig. S3). The final product concentration in aerobic reactor reached 0.05 g/L and the enzyme was inactivated (no further change in product concentration) after approximately 48 h. Meanwhile, under anaerobic conditions, 0.15 g/L of product was reached, and the enzyme remained active for at least 150 h. A similar effect was observed for the immobilized S25DH [Fig. 4 circles), where at an initial period of an identical reaction rate (app. 24 h), the enzyme working under aerobic atmosphere lost most of its activity within 96 h, while the enzyme under anaerobic atmosphere remained active after 480 h of continuous processing. It should be underlined that in each case, the reaction progress was not limited by substrate availability, as the initial concentration of 7-dehydrocholesterol was in the range of 0.29–0.36 g/L (Fig. S3 of Supplementary Material), and the $K_3[Fe(CN)_6]$ was replenished whenever it reached a low level.
 
@@ -125,7 +125,7 @@ Fig. 3 Volume activity (VA) of S25DH in batch reactor tests with a cholecalcifer
 
 ---
 
-**Fig. 4** Influence of oxygen-containing atmosphere on S25DH activity. Progress curves of 7-dehydrocholesterol conversions conducted in aerobic (filled symbols) and anaerobic (empty symbols) conditions for homogeneous (squares, solid black line SA 0.5 mU/mg) and immobilized (SBA15-AEPA15) pure enzyme (blue circles, dashed line SA 0.1 mU/mg) 
+**Fig. 4** Influence of oxygen-containing atmosphere on S25DH activity. Progress curves of 7-dehydrocholesterol conversions conducted in aerobic (filled symbols) and anaerobic (empty symbols) conditions for homogeneous (squares, solid black line SA 0.5 mU/mg) and immobilized (SBA15-AEPA15) pure enzyme (blue circles, dashed line SA 0.1 mU/mg)
 
 ---
 

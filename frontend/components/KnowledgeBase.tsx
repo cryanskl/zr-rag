@@ -47,7 +47,7 @@ export function KnowledgeBase({ onViewDetail, isV2 = false }: KnowledgeBaseProps
   });
 
   const { tasks } = useUploadTasks();
-  
+
   // 从Milvus API获取知识库列表
   useEffect(() => {
     fetchKnowledgeBases();
@@ -76,7 +76,7 @@ export function KnowledgeBase({ onViewDetail, isV2 = false }: KnowledgeBaseProps
     }
     try {
       // 如果需要详细统计（文档数），使用 quick=false
-      const url = forceDetailed 
+      const url = forceDetailed
         ? `${config.milvusApiUrl}/stats/all?quick=false`
         : `${config.milvusApiUrl}/stats/all`;
       const response = await fetch(url);
@@ -94,7 +94,7 @@ export function KnowledgeBase({ onViewDetail, isV2 = false }: KnowledgeBaseProps
           // 但 collection_name 是用户输入的 display_name，包含 _v2
           const collectionName = col.collection_name || '';
           const isV2Collection = collectionName.endsWith('_v2');
-          
+
           if (isV2) {
             // V2模式：只显示带 _v2 后缀的
             return isV2Collection;
@@ -189,7 +189,7 @@ export function KnowledgeBase({ onViewDetail, isV2 = false }: KnowledgeBaseProps
     try {
       // ✅ V2模式：自动添加 _v2 后缀
       const actualKbName = isV2 ? `${newKbName}_v2` : newKbName;
-      
+
       const response = await fetch(`${config.milvusApiUrl}/knowledge_base/create?display_name=${encodeURIComponent(actualKbName)}`, {
         method: 'POST',
       });
@@ -248,7 +248,7 @@ export function KnowledgeBase({ onViewDetail, isV2 = false }: KnowledgeBaseProps
     try {
       // ✅ V2模式：自动添加 _v2 后缀
       const actualKbName = isV2 ? `${renameKbName.trim()}_v2` : renameKbName.trim();
-      
+
       const response = await fetch(`${config.milvusApiUrl}/knowledge_base/rename`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

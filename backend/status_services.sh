@@ -23,23 +23,23 @@ check_service_status() {
     local service_name=$1
     local port=$2
     local pid_file="pids/${service_name}.pid"
-    
+
     echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
     echo -e "${YELLOW}服务: ${service_name}${NC}"
-    
+
     # 检查PID文件
     if [ -f "$pid_file" ]; then
         local pid=$(cat "$pid_file")
-        
+
         # 检查进程是否运行
         if ps -p $pid > /dev/null 2>&1; then
             echo -e "${GREEN}  状态: ✓ 运行中${NC}"
             echo -e "  PID:  ${pid}"
-            
+
             # 获取进程信息
             local cpu_mem=$(ps -p $pid -o %cpu,%mem --no-headers)
             echo -e "  资源: CPU: $(echo $cpu_mem | awk '{print $1}')%  内存: $(echo $cpu_mem | awk '{print $2}')%"
-            
+
             # 检查端口
             if lsof -Pi :${port} -sTCP:LISTEN -t >/dev/null 2>&1 ; then
                 echo -e "${GREEN}  端口: ${port} (监听中)${NC}"
@@ -47,7 +47,7 @@ check_service_status() {
             else
                 echo -e "${YELLOW}  端口: ${port} (未监听)${NC}"
             fi
-            
+
             # 检查日志最后更新时间
             local log_file="logs/${service_name}.log"
             if [ -f "$log_file" ]; then

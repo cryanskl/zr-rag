@@ -76,30 +76,30 @@ def parse_pdf(
 
 **参数**：
 
-- **pdf_path**：*str*  
+- **pdf_path**：*str*
   PDF 文件路径
 
-- **output_dir**：*str*，默认值：'./'  
+- **output_dir**：*str*，默认值：'./'
   输出目录，存储所有图片和 Markdown 文件
 
-- **api_key**：*str*  
+- **api_key**：*str*
   OpenAI API 密钥。如果未通过此参数提供，则必须通过 `OPENAI_API_KEY` 环境变量设置。
 
-- **base_url**：*str*，可选  
+- **base_url**：*str*，可选
   OpenAI 基本 URL。如果未通过此参数提供，则必须通过 `OPENAI_BASE_URL` 环境变量设置。可用于配置自定义 OpenAI API 端点。
 
 - **model**：*str*，默认值：'gpt-4o'。OpenAI API 格式的多模态大模型。如果需要使用其他模型，例如
 
-- **gpt_worker**：*int*，默认值：1  
+- **gpt_worker**：*int*，默认值：1
   GPT 解析工作线程数。如果您的机器性能较好，可以适当调高，以提高解析速度。
 
-- **prompt**：*str*，默认值：使用内置提示词  
+- **prompt**：*str*，默认值：使用内置提示词
   自定义主提示词，用于指导模型如何处理和转换图片中的文本内容。
 
-- **rect_prompt**：*str*，默认值：使用内置提示词  
+- **rect_prompt**：*str*，默认值：使用内置提示词
   自定义矩形区域提示词，用于处理图片中标注了特定区域（例如表格或图片）的情况。
 
-- **role_prompt**：*str*，默认值：使用内置提示词  
+- **role_prompt**：*str*，默认值：使用内置提示词
   自定义角色提示词，定义了模型的角色，确保模型理解它在执行PDF文档解析任务。
 
   您可以自定义这些提示词，以适应不同的模型或特定需求，例如：

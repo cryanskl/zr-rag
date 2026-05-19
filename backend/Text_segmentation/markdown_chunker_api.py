@@ -33,16 +33,16 @@ def split_pages_v2(md_text: str) -> tuple:
     pattern = re.compile(r"\{\{第(\d+)页\}\}")
     parts = pattern.split(md_text)
     page_blocks: List[tuple] = []
-    
+
     prefix = parts[0]
     if prefix.strip():
         page_blocks.append((1, prefix))
-    
+
     for i in range(1, len(parts), 2):
         page_no = int(parts[i])
         content = parts[i + 1]
         page_blocks.append((page_no, content))
-    
+
     full_text_clean = "".join(block for _, block in page_blocks)
     return full_text_clean, page_blocks
 
@@ -50,42 +50,42 @@ def smart_merge_chunks_v2(chunks: List[Dict], chunk_size: int, tolerance: float,
     """智能合并策略（V2）"""
     if not chunks:
         return []
-    
+
     max_allowed = int(chunk_size * (1 + tolerance))
     result = []
     i = 0
-    
+
     while i < len(chunks):
         current = chunks[i].copy()
         j = i + 1
-        
+
         while j < len(chunks):
             next_chunk = chunks[j]
-            
+
             if max_page_span > 0:
                 potential_span = next_chunk["page_end"] - current["page_start"] + 1
                 if potential_span > max_page_span:
                     break
-            
+
             combined_len = current["text_length"] + next_chunk["text_length"]
             should_merge = False
-            
+
             # 同页合并
             if current["page_end"] == next_chunk["page_start"]:
                 if combined_len <= max_allowed:
                     should_merge = True
             # 相邻页合并
             elif next_chunk["pages"][0] - current["pages"][-1] == 1:
-                if (current["text_length"] < chunk_size * 0.5 and 
-                    next_chunk["text_length"] < chunk_size * 0.5 and 
+                if (current["text_length"] < chunk_size * 0.5 and
+                    next_chunk["text_length"] < chunk_size * 0.5 and
                     combined_len <= max_allowed):
                     should_merge = True
                 elif current["text_length"] < chunk_size * 0.3 and combined_len <= chunk_size:
                     should_merge = True
-                elif (current.get("is_table_like") and next_chunk.get("is_table_like") and 
+                elif (current.get("is_table_like") and next_chunk.get("is_table_like") and
                       combined_len <= max_allowed):
                     should_merge = True
-            
+
             if should_merge:
                 current["text"] = current["text"].rstrip() + "\n" + next_chunk["text"].lstrip()
                 current["text_length"] = len(current["text"])
@@ -100,17 +100,17 @@ def smart_merge_chunks_v2(chunks: List[Dict], chunk_size: int, tolerance: float,
                 j += 1
             else:
                 break
-        
+
         result.append(current)
         i = j
-    
+
     return result
 
 def add_cross_page_bridges_v2(chunks: List[Dict], bridge_span: int) -> List[Dict]:
     """添加跨页桥接片段（V2）"""
     if bridge_span <= 0:
         return chunks
-    
+
     out = []
     for i, c in enumerate(chunks):
         out.append(c)
@@ -136,15 +136,15 @@ def add_cross_page_bridges_v2(chunks: List[Dict], bridge_span: int) -> List[Dict
                     out.append(bridge)
     return out
 
-def chunk_ocr_aware(md_text: str, chunk_size: int, chunk_overlap: int, 
+def chunk_ocr_aware(md_text: str, chunk_size: int, chunk_overlap: int,
                     merge_tolerance: float, max_page_span: int, bridge_span: int) -> Dict:
     """OCR感知切分（V2）"""
     if not LANGCHAIN_AVAILABLE:
         raise Exception("langchain_text_splitters 未安装，无法使用 V2 切分方法")
-    
+
     full_text_clean, page_blocks = split_pages_v2(md_text)
     splitter = MarkdownTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
-    
+
     raw_chunks = []
     for page_no, page_text in page_blocks:
         sub_texts = splitter.split_text(page_text)
@@ -161,10 +161,10 @@ def chunk_ocr_aware(md_text: str, chunk_size: int, chunk_overlap: int,
                     "cross_page_bridge": False,
                     "is_table_like": t.startswith("|") or "\n|" in t
                 })
-    
+
     merged = smart_merge_chunks_v2(raw_chunks, chunk_size, merge_tolerance, max_page_span)
     with_bridges = add_cross_page_bridges_v2(merged, bridge_span)
-    
+
     return {"full_text": full_text_clean, "chunks": with_bridges}
 
 def chunk_layout_based(md_text: str, chunk_size: int, chunk_overlap: int,
@@ -172,9 +172,9 @@ def chunk_layout_based(md_text: str, chunk_size: int, chunk_overlap: int,
     """版面感知切分（V2）"""
     if not LANGCHAIN_AVAILABLE:
         raise Exception("langchain_text_splitters 未安装，无法使用 V2 切分方法")
-    
+
     full_text_clean, page_blocks = split_pages_v2(md_text)
-    
+
     headers_to_split_on = [
         ("#", "Header 1"),
         ("##", "Header 2"),
@@ -186,17 +186,17 @@ def chunk_layout_based(md_text: str, chunk_size: int, chunk_overlap: int,
         strip_headers=False
     )
     recursive_splitter = MarkdownTextSplitter(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
-    
+
     raw_chunks = []
     for page_no, page_text in page_blocks:
         header_splits = header_splitter.split_text(page_text)
-        
+
         for hd_doc in header_splits:
             hd_meta = getattr(hd_doc, 'metadata', {})
             hd_text = hd_doc if isinstance(hd_doc, str) else getattr(hd_doc, 'page_content', str(hd_doc))
-            
+
             sub_texts = recursive_splitter.split_text(hd_text)
-            
+
             for sub in sub_texts:
                 t = sub.strip()
                 if t:
@@ -213,10 +213,10 @@ def chunk_layout_based(md_text: str, chunk_size: int, chunk_overlap: int,
                     if hd_meta:
                         chunk["headers"] = hd_meta
                     raw_chunks.append(chunk)
-    
+
     merged = smart_merge_chunks_v2(raw_chunks, chunk_size, merge_tolerance, max_page_span)
     with_bridges = add_cross_page_bridges_v2(merged, bridge_span)
-    
+
     return {"full_text": full_text_clean, "chunks": with_bridges}
 
 # ==================== FastAPI App ====================
@@ -301,12 +301,12 @@ async def root():
 async def chunk_markdown(request: ChunkingRequest):
     """
     对Markdown文本进行切分
-    
+
     - **markdown**: Markdown文本内容（必填）
     - **config**: 切分配置（可选，使用默认值）
     - **filename**: 文件名（可选）
     - **metadata**: 原始元数据（可选）
-    
+
     返回在原数据基础上添加chunks字段的结果
     """
     try:
@@ -331,14 +331,14 @@ async def chunk_markdown(request: ChunkingRequest):
                 max_page_span=request.config.max_page_span,
                 bridge_span=request.config.bridge_span if request.config.add_bridges else 0
             )
-        
+
         # 构建返回数据 - 保留原有的metadata，并添加新字段
         response_data = {}
-        
+
         # 如果有原始元数据，先保留它
         if request.metadata:
             response_data.update(request.metadata)
-        
+
         # 添加或更新字段
         response_data.update({
             "markdown": request.markdown,
@@ -354,7 +354,7 @@ async def chunk_markdown(request: ChunkingRequest):
                 "avg_chunk_length": sum(c["text_length"] for c in result["chunks"]) / len(result["chunks"]) if result["chunks"] else 0
             }
         })
-        
+
         return ChunkingResponse(
             success=True,
             message=f"切分成功，使用方法: {request.config.method}",
@@ -362,7 +362,7 @@ async def chunk_markdown(request: ChunkingRequest):
             data=response_data,
             error=None
         )
-        
+
     except Exception as e:
         import traceback
         error_trace = traceback.format_exc()
@@ -384,20 +384,20 @@ async def chunk_from_result(
 ):
     """
     从accurate_result.json格式的数据进行切分
-    
+
     接受完整的accurate_result.json格式，在data字段中添加chunks相关信息
     """
     try:
         # 提取markdown内容
         if not result.get("success"):
             raise HTTPException(status_code=400, detail="输入数据标记为失败")
-        
+
         data = result.get("data", {})
         markdown = data.get("markdown")
-        
+
         if not markdown:
             raise HTTPException(status_code=400, detail="未找到markdown字段")
-        
+
         # 执行切分
         if config.method == "header_recursive":
             # 调用 header_recursive 模块
@@ -419,7 +419,7 @@ async def chunk_from_result(
                 max_page_span=config.max_page_span,
                 bridge_span=config.bridge_span if config.add_bridges else 0
             )
-        
+
         # 在原data基础上添加chunks信息（保留所有原有字段如images等）
         result["data"]["chunks"] = chunk_result["chunks"]
         result["data"]["full_text"] = chunk_result["full_text"]
@@ -432,12 +432,12 @@ async def chunk_from_result(
             "table_chunks": sum(1 for c in chunk_result["chunks"] if c["is_table_like"]),
             "avg_chunk_length": sum(c["text_length"] for c in chunk_result["chunks"]) / len(chunk_result["chunks"]) if chunk_result["chunks"] else 0
         }
-        
+
         # 更新message
         result["message"] = f"{result.get('message', '')} - 切分完成({config.method})"
-        
+
         return result
-        
+
     except HTTPException:
         raise
     except Exception as e:
@@ -450,7 +450,7 @@ async def chunk_from_result(
 async def chunk_from_output_json(request: Dict[str, Any]):
     """
     从 output.json 格式进行切分（OCR 2.0 专用）
-    
+
     请求格式：
     {
     "backend": "pipeline",
@@ -458,7 +458,7 @@ async def chunk_from_output_json(request: Dict[str, Any]):
     "results": {
         "文件名": {
         "md_content": "# 标题\n内容...",           // Markdown文本
-        
+
         "middle_json": {                          // 布局中间数据
             "pdf_info": [{
             "preproc_blocks": [                   // 预处理的布局块
@@ -471,7 +471,7 @@ async def chunk_from_output_json(request: Dict[str, Any]):
             ]
             }]
         },
-        
+
         "model_output": [                         // 模型原始输出
             {
             "layout_dets": [                      // 布局检测结果
@@ -488,7 +488,7 @@ async def chunk_from_output_json(request: Dict[str, Any]):
             }
             }
         ],
-        
+
         "content_list": [                         // 结构化内容列表
             {
             "type": "text",                       // 内容类型
@@ -498,26 +498,26 @@ async def chunk_from_output_json(request: Dict[str, Any]):
             "page_idx": 0                         // 页码
             }
         ],
-        
+
         "images": {                               // 裁切的图片（base64）
             "images/xxx.png": "iVBORw0KGgo..."
         },
-        
+
         "page_images": ["base64...", "..."],     //完整页面图片
-        
+
         "chunks": [...]                           // 切分后的块
         }
     }
     }
-    
+
     返回：在原 output.json 基础上添加 chunks 字段
     """
     try:
-     
+
         output_json = request.get("output_json", {})
         result_key = request.get("result_key")
         config_dict = request.get("config", {})
-        
+
         # 提取配置
         method = config_dict.get("method", "ocr_aware")
         chunk_size = config_dict.get("chunk_size", 1500)
@@ -526,13 +526,13 @@ async def chunk_from_output_json(request: Dict[str, Any]):
         max_page_span = config_dict.get("max_page_span", 3)
         bridge_span = config_dict.get("bridge_span", 150)
         add_bridges = config_dict.get("add_bridges", True)
-        
+
 
         # 提取 markdown 内容
         results = output_json.get("results", {})
         if not results:
             raise HTTPException(status_code=400, detail="output_json 中未找到 results 字段")
-        
+
         # 如果没有指定 key，使用第一个 key
         if not result_key or result_key not in results:
             if results:
@@ -540,21 +540,21 @@ async def chunk_from_output_json(request: Dict[str, Any]):
                 print(f"ℹ未指定 result_key，使用第一个键: {result_key}")
             else:
                 raise HTTPException(status_code=400, detail="results 为空")
-        
+
         result_data = results[result_key]
-        
+
         # 打印输入数据信息
         if 'images' in result_data:
             print(f"  - Images 数量: {len(result_data['images'])}")
         if 'page_images' in result_data:
             print(f"  - Page images 数量: {len(result_data['page_images'])}")
-        
+
         markdown = result_data.get("md_content")
-        
+
         if not markdown:
             raise HTTPException(status_code=400, detail=f"未找到 md_content 字段")
 
-   
+
         # 执行切
         if method == "ocr_aware":
             # 先分页，再在每页内切分
@@ -582,7 +582,7 @@ async def chunk_from_output_json(request: Dict[str, Any]):
             )
         else:
             raise HTTPException(status_code=400, detail=f"不支持的切分方法: {method}")
-        
+
         # 在原始数据上添加切分结果（保留所有字段：images、page_images 等）
         chunks = chunk_result["chunks"]
         chunk_stats = {
@@ -593,12 +593,12 @@ async def chunk_from_output_json(request: Dict[str, Any]):
             "table_chunks": sum(1 for c in chunks if c.get("is_table_like")),
             "avg_chunk_length": sum(c["text_length"] for c in chunks) / len(chunks) if chunks else 0
         }
-        
+
         output_json["results"][result_key]["chunks"] = chunks
         output_json["results"][result_key]["full_text"] = chunk_result["full_text"]
         output_json["results"][result_key]["chunking_config"] = config_dict
         output_json["results"][result_key]["chunk_stats"] = chunk_stats
-        
+
         print("\n" + "="*80)
         print("✅ OCR 2.0 切分完成")
         print("="*80)
@@ -609,7 +609,7 @@ async def chunk_from_output_json(request: Dict[str, Any]):
         print(f"  - 单页 chunks: {chunk_stats['single_page_chunks']}")
         print(f"  - 表格 chunks: {chunk_stats['table_chunks']}")
         print(f"  - 平均长度: {chunk_stats['avg_chunk_length']:.0f} 字符")
-        
+
         # 打印前3个 chunks 的详细信息
         print(f"\n📝 前 3 个 chunks 详情:")
         for i, chunk in enumerate(chunks[:3]):
@@ -622,13 +622,13 @@ async def chunk_from_output_json(request: Dict[str, Any]):
             if 'headers' in chunk:
                 print(f"    - 标题: {chunk['headers']}")
             print(f"    - 文本预览: {chunk['text'][:80]}...")
-        
+
         print("\n" + "="*80)
         print(f"✅ 返回数据包含: {list(output_json['results'][result_key].keys())}")
         print("="*80 + "\n")
-        
+
         return output_json
-        
+
     except HTTPException:
         raise
     except Exception as e:
